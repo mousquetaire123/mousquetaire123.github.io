@@ -1,0 +1,20 @@
+<section class="kira-archives">
+  <article>
+    <% const posts = page.posts || site.posts; let previousYear; %>
+    <% if (page.category || page.tag) { %>
+      <h1><%= page.category || page.tag %></h1>
+    <% } %>
+    <% posts.sort('date', -1).each(function(post) { %>
+      <% const year = post.date.year(); if (year !== previousYear) { %>
+        <% if (previousYear !== undefined) { %></ul><% } %>
+        <h2><%= year %></h2><ul>
+        <% previousYear = year; %>
+      <% } %>
+      <li><span><%= date(post.date, 'MM-DD') %></span><a href="<%- url_for(post.path) %>"><%= post.title %></a></li>
+    <% }); %>
+    <% if (previousYear !== undefined) { %></ul><% } %>
+  </article>
+  <% if (page.total > 1) { %>
+    <nav class="kira-page-nav" aria-label="归档分页"><%- paginator({prev_text: '上一页', next_text: '下一页'}) %></nav>
+  <% } %>
+</section>

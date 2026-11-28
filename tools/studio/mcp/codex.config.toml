@@ -1,0 +1,6 @@
+[mcp_servers.ether_studio]
+command = "node"
+args = ["D:/Documents/MyBlog/tools/studio/mcp/server.cjs"]
+cwd = "D:/Documents/MyBlog"
+startup_timeout_sec = 20
+tool_timeout_sec = 120

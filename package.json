@@ -5,22 +5,51 @@
   "scripts": {
     "build": "hexo generate",
     "clean": "hexo clean",
-    "deploy": "hexo deploy",
-    "server": "hexo server"
+    "deploy": "node tools/deploy.cjs",
+    "deploy:check": "node tools/deploy.cjs --check",
+    "deploy:preview": "node tools/deploy.cjs --build-only --skip-install",
+    "test:deploy": "node --test test/deploy.test.cjs",
+    "editor": "node tools/editor/server.cjs --open",
+    "test:editor": "node --test test/editor.test.cjs",
+    "studio": "node tools/studio/server.cjs",
+    "studio:mcp": "node tools/studio/mcp/server.cjs",
+    "test:studio": "node --test test/studio.test.cjs",
+    "test:mcp": "node --test test/studio-mcp.test.cjs",
+    "server": "hexo server",
+    "preview:literature": "node tools/literature-preview.cjs"
   },
   "hexo": {
     "version": "8.1.2"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.1",
+    "@lezer/highlight": "1.2.5",
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "codemirror": "6.0.2",
+    "diff": "8.0.4",
+    "esbuild": "0.28.2",
     "hexo": "^8.0.0",
+    "hexo-deployer-git": "^4.0.0",
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",
     "hexo-generator-index": "^4.0.0",
     "hexo-generator-tag": "^2.0.0",
+    "hexo-renderer-aether": "0.0.6",
     "hexo-renderer-ejs": "^2.0.0",
-    "hexo-renderer-marked": "^7.0.0",
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-server": "^3.0.0",
-    "hexo-theme-landscape": "^1.0.0"
+    "hexo-theme-kira": "1.4.9",
+    "hexo-theme-landscape": "^1.0.0",
+    "hexo-theme-shokax": "0.5.4",
+    "katex": "0.16.47",
+    "nyx-player": "0.1.1",
+    "shokax-uikit": "0.0.5",
+    "yaml": "2.9.1",
+    "zod": "4.6.4"
   }
 }

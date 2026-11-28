@@ -1,0 +1,1096 @@
+{
+  "weights": {
+    "mio": 60,
+    "lena": 0,
+    "scenery": 15
+  },
+  "mascot": null,
+  "items": [
+    {
+      "id": "M02",
+      "file": "assets/ether/characters/mio/reference/mio-reference-v1.png",
+      "master": "source/assets/ether/characters/mio/reference/mio-reference-v1.png",
+      "source": "source/assets/ether/characters/mio/reference/mio-reference-v1.png",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "size": [
+        1024,
+        1536
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "reference",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "status": "reference-only",
+      "origin": "author-supplied",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M03",
+      "file": "assets/ether/characters/mio/light/mio-hero-light-super-res.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-light-super-res-4k.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-light.png",
+      "originalSize": [
+        3840,
+        2160
+      ],
+      "size": [
+        2560,
+        1440
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero",
+      "mode": "day",
+      "device": "desktop",
+      "focus": [
+        0.82,
+        0.14
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "M09",
+      "weight": 1,
+      "exportNote": "由原始场景 PNG 通过 Real-ESRGAN realesrgan-x4plus-anime 超分，归档为 4K PNG，再导出网页 WebP"
+    },
+    {
+      "id": "M09",
+      "file": "assets/ether/mobile/mio-hero-light-hd-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-light-mobile-hd.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-light-mobile-hd.png",
+      "originalSize": [
+        941,
+        1672
+      ],
+      "size": [
+        936,
+        1664
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero-crop",
+      "mode": "day",
+      "device": "mobile",
+      "focus": [
+        0.73,
+        0.23
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0,
+      "exportNote": "原生竖版重绘，高质量 WebP"
+    },
+    {
+      "id": "M04",
+      "file": "assets/ether/characters/mio/nuit/mio-hero-nuit-super-res.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-nuit-super-res-4k.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-nuit.png",
+      "originalSize": [
+        3840,
+        2160
+      ],
+      "size": [
+        2560,
+        1440
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero",
+      "mode": "night",
+      "device": "desktop",
+      "focus": [
+        0.85,
+        0.21
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "M10",
+      "weight": 1,
+      "exportNote": "由原始场景 PNG 通过 Real-ESRGAN realesrgan-x4plus-anime 超分，归档为 4K PNG，再导出网页 WebP"
+    },
+    {
+      "id": "M10",
+      "file": "assets/ether/mobile/mio-hero-nuit-hd-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-nuit-mobile-hd.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-nuit-mobile-hd.png",
+      "originalSize": [
+        941,
+        1672
+      ],
+      "size": [
+        936,
+        1664
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero-crop",
+      "mode": "night",
+      "device": "mobile",
+      "focus": [
+        0.73,
+        0.26
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0,
+      "exportNote": "原生竖版重绘，高质量 WebP"
+    },
+    {
+      "id": "M05",
+      "file": "assets/ether/characters/mio/archive/mio-library.webp",
+      "master": "docs/ether/mio-v1/masters/mio-library.png",
+      "source": "docs/ether/mio-v1/masters/mio-library.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "literature",
+      "mode": "day",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.4
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M06",
+      "file": "assets/ether/characters/mio/archive/mio-reading.webp",
+      "master": "docs/ether/mio-v1/masters/mio-reading.png",
+      "source": "docs/ether/mio-v1/masters/mio-reading.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "reading",
+      "mode": "day",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.4
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M07",
+      "file": "assets/ether/characters/mio/nuit/mio-observatory.webp",
+      "master": "docs/ether/mio-v1/masters/mio-observatory.png",
+      "source": "docs/ether/mio-v1/masters/mio-observatory.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "stars",
+      "mode": "night",
+      "device": "all",
+      "focus": [
+        0.4,
+        0.13
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M08",
+      "file": "assets/ether/characters/mio/light/mio-white-meadow.webp",
+      "master": "docs/ether/mio-v1/masters/mio-white-meadow.png",
+      "source": "docs/ether/mio-v1/masters/mio-white-meadow.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "meadow",
+      "mode": "day",
+      "device": "all",
+      "focus": [
+        0.82,
+        0.32
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "S01",
+      "file": "assets/ether/scenery/scenery-white-garden-super-res.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        2560,
+        1440
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero",
+      "mode": "day",
+      "device": "desktop",
+      "focus": [
+        0.8,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "S01-mobile",
+      "weight": 1,
+      "exportNote": "Real-ESRGAN realesrgan-x4plus-anime x4, Lanczos, WebP"
+    },
+    {
+      "id": "S01-mobile",
+      "file": "assets/ether/mobile/scenery-white-garden-super-res-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        936,
+        1664
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero-crop",
+      "mode": "day",
+      "device": "mobile",
+      "focus": [
+        0.55,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0,
+      "exportNote": "Real-ESRGAN realesrgan-x4plus-anime x4, Lanczos, WebP"
+    },
+    {
+      "id": "S02",
+      "file": "assets/ether/scenery/scenery-moon-garden-super-res.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        2560,
+        1440
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero",
+      "mode": "night",
+      "device": "desktop",
+      "focus": [
+        0.8,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "S02-mobile",
+      "weight": 1,
+      "exportNote": "Real-ESRGAN realesrgan-x4plus-anime x4, Lanczos, WebP"
+    },
+    {
+      "id": "S02-mobile",
+      "file": "assets/ether/mobile/scenery-moon-garden-super-res-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        936,
+        1664
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero-crop",
+      "mode": "night",
+      "device": "mobile",
+      "focus": [
+        0.55,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0,
+      "exportNote": "Real-ESRGAN realesrgan-x4plus-anime x4, Lanczos, WebP"
+    },
+    {
+      "id": "M11",
+      "file": "assets/ether/system/mio-lost.webp",
+      "master": "docs/ether/mio-v1/masters/mio-lost.png",
+      "source": "docs/ether/mio-v1/masters/mio-lost.png",
+      "originalSize": [
+        1448,
+        1086
+      ],
+      "size": [
+        1448,
+        1086
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "404",
+      "mode": "day",
+      "device": "all",
+      "focus": [
+        0.45,
+        0.14
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M12",
+      "file": "assets/ether/system/mio-loading.webp",
+      "master": "docs/ether/mio-v1/masters/mio-loading.png",
+      "source": "docs/ether/mio-v1/masters/mio-loading.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "loader",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.35
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M12-mascot",
+      "file": "assets/ether/characters/mio/portraits/mio-mascot.webp",
+      "master": "docs/ether/mio-v1/masters/mio-loading-standard.png",
+      "source": "docs/ether/mio-v1/masters/mio-loading-standard.png",
+      "originalSize": [
+        512,
+        512
+      ],
+      "size": [
+        256,
+        256
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "mascot",
+      "mode": "both",
+      "device": "desktop",
+      "focus": [
+        0.5,
+        0.35
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M13",
+      "file": "assets/ether/characters/mio/portraits/mio-half.webp",
+      "master": "docs/ether/mio-v1/masters/mio-half.png",
+      "source": "docs/ether/mio-v1/masters/mio-half.png",
+      "originalSize": [
+        1086,
+        1448
+      ],
+      "size": [
+        600,
+        800
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "mascot",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.2
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M01-front",
+      "file": "assets/ether/characters/mio/avatar/mio-front.webp",
+      "master": "docs/ether/mio-v1/masters/mio-front.png",
+      "source": "docs/ether/mio-v1/masters/mio-front.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "standard-avatar",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.4
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M01",
+      "file": "assets/ether/characters/mio/avatar/mio-avatar.webp",
+      "master": "source/assets/ether/characters/mio/reference/mio-reference-v1.png",
+      "source": "source/assets/ether/characters/mio/reference/mio-reference-v1.png",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "size": [
+        320,
+        320
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "avatar",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "author-supplied",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M15",
+      "file": "assets/ether/characters/mio/portraits/mio-about.webp",
+      "master": "source/assets/ether/characters/mio/reference/mio-reference-v1.png",
+      "source": "source/assets/ether/characters/mio/reference/mio-reference-v1.png",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "size": [
+        640,
+        960
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "about",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "author-supplied",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M14-smile",
+      "file": "assets/ether/characters/mio/expressions/mio-smile.png",
+      "master": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "source": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "size": [
+        627,
+        627
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "expression",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M14-thoughtful",
+      "file": "assets/ether/characters/mio/expressions/mio-thoughtful.png",
+      "master": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "source": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "size": [
+        627,
+        627
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "expression",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M14-puzzled",
+      "file": "assets/ether/characters/mio/expressions/mio-puzzled.png",
+      "master": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "source": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "size": [
+        627,
+        627
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "expression",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M14-delighted",
+      "file": "assets/ether/characters/mio/expressions/mio-delighted.png",
+      "master": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "source": "docs/ether/mio-v1/masters/mio-expressions.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "size": [
+        627,
+        627
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "expression",
+      "mode": "both",
+      "device": "all",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "status": "site-approved",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "I01",
+      "file": "assets/ether/characters/mio/light/mio-inner-hero-day.webp",
+      "master": "docs/ether/mio-v1/masters/mio-inner-hero-day.png",
+      "source": "docs/ether/mio-v1/masters/mio-inner-hero-day.png",
+      "originalSize": [
+        2172,
+        724
+      ],
+      "size": [
+        2172,
+        724
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "inner-header",
+      "mode": "day",
+      "device": "desktop",
+      "focus": [
+        0.8,
+        0.33
+      ],
+      "status": "site-approved",
+      "origin": "author-supplied",
+      "terms": "ÉTHER interior page headers",
+      "sourceUrl": null,
+      "weight": 0,
+      "mobile": "I01-mobile"
+    },
+    {
+      "id": "I01-mobile",
+      "file": "assets/ether/mobile/mio-inner-hero-day-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/mio-inner-hero-day.png",
+      "source": "docs/ether/mio-v1/masters/mio-inner-hero-day.png",
+      "originalSize": [
+        2172,
+        724
+      ],
+      "size": [
+        960,
+        640
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "inner-header",
+      "mode": "day",
+      "device": "mobile",
+      "focus": [
+        0.75,
+        0.33
+      ],
+      "status": "site-approved",
+      "origin": "author-supplied",
+      "terms": "ÉTHER interior page headers",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "I02",
+      "file": "assets/ether/characters/mio/nuit/mio-inner-hero-night.webp",
+      "master": "docs/ether/mio-v1/masters/mio-inner-hero-night.png",
+      "source": "docs/ether/mio-v1/masters/mio-inner-hero-night.png",
+      "originalSize": [
+        2172,
+        724
+      ],
+      "size": [
+        2172,
+        724
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "inner-header",
+      "mode": "night",
+      "device": "desktop",
+      "focus": [
+        0.8,
+        0.33
+      ],
+      "status": "site-approved",
+      "origin": "author-supplied",
+      "terms": "ÉTHER interior page headers",
+      "sourceUrl": null,
+      "weight": 0,
+      "mobile": "I02-mobile"
+    },
+    {
+      "id": "I02-mobile",
+      "file": "assets/ether/mobile/mio-inner-hero-night-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/mio-inner-hero-night.png",
+      "source": "docs/ether/mio-v1/masters/mio-inner-hero-night.png",
+      "originalSize": [
+        2172,
+        724
+      ],
+      "size": [
+        960,
+        640
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "inner-header",
+      "mode": "night",
+      "device": "mobile",
+      "focus": [
+        0.75,
+        0.33
+      ],
+      "status": "site-approved",
+      "origin": "author-supplied",
+      "terms": "ÉTHER interior page headers",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M03-original-export",
+      "file": "assets/ether/characters/mio/light/mio-hero-light.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-light.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-light.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero",
+      "mode": "day",
+      "device": "desktop",
+      "focus": [
+        0.82,
+        0.14
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "M09",
+      "weight": 0
+    },
+    {
+      "id": "M09-original-export",
+      "file": "assets/ether/mobile/mio-hero-light-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-light.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-light.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        529,
+        941
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero-crop",
+      "mode": "day",
+      "device": "mobile",
+      "focus": [
+        0.55,
+        0.14
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M04-original-export",
+      "file": "assets/ether/characters/mio/nuit/mio-hero-nuit.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-nuit.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-nuit.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero",
+      "mode": "night",
+      "device": "desktop",
+      "focus": [
+        0.85,
+        0.21
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "M10",
+      "weight": 0
+    },
+    {
+      "id": "M10-original-export",
+      "file": "assets/ether/mobile/mio-hero-nuit-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-nuit.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-nuit.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        529,
+        941
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero-crop",
+      "mode": "night",
+      "device": "mobile",
+      "focus": [
+        0.55,
+        0.21
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "M03-hd-export",
+      "file": "assets/ether/characters/mio/light/mio-hero-light-hd.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-light.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-light.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        2304,
+        1296
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero",
+      "mode": "day",
+      "device": "desktop",
+      "focus": [
+        0.82,
+        0.14
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "M09",
+      "weight": 0,
+      "exportNote": "原桌面母版 Lanczos 放大、轻度锐化，高质量 WebP"
+    },
+    {
+      "id": "M04-hd-export",
+      "file": "assets/ether/characters/mio/nuit/mio-hero-nuit-hd.webp",
+      "master": "docs/ether/mio-v1/masters/mio-hero-nuit.png",
+      "source": "docs/ether/mio-v1/masters/mio-hero-nuit.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        2304,
+        1296
+      ],
+      "group": "mio",
+      "character": "Mio",
+      "scene": "hero",
+      "mode": "night",
+      "device": "desktop",
+      "focus": [
+        0.85,
+        0.21
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "M10",
+      "weight": 0,
+      "exportNote": "原桌面母版 Lanczos 放大、轻度锐化，高质量 WebP"
+    },
+    {
+      "id": "S01-original-export",
+      "file": "assets/ether/scenery/scenery-white-garden.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero",
+      "mode": "day",
+      "device": "desktop",
+      "focus": [
+        0.8,
+        0.5
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "S01-mobile",
+      "weight": 0
+    },
+    {
+      "id": "S01-mobile-original-export",
+      "file": "assets/ether/mobile/scenery-white-garden-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-white-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        529,
+        941
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero-crop",
+      "mode": "day",
+      "device": "mobile",
+      "focus": [
+        0.55,
+        0.5
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    },
+    {
+      "id": "S02-original-export",
+      "file": "assets/ether/scenery/scenery-moon-garden.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero",
+      "mode": "night",
+      "device": "desktop",
+      "focus": [
+        0.8,
+        0.5
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "mobile": "S02-mobile",
+      "weight": 0
+    },
+    {
+      "id": "S02-mobile-original-export",
+      "file": "assets/ether/mobile/scenery-moon-garden-mobile.webp",
+      "master": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "source": "docs/ether/mio-v1/masters/scenery-moon-garden.png",
+      "originalSize": [
+        1672,
+        941
+      ],
+      "size": [
+        529,
+        941
+      ],
+      "group": "scenery",
+      "character": null,
+      "scene": "hero-crop",
+      "mode": "night",
+      "device": "mobile",
+      "focus": [
+        0.55,
+        0.5
+      ],
+      "status": "reference-only",
+      "origin": "OpenAI ImageGen",
+      "terms": "ÉTHER site and design assets",
+      "sourceUrl": null,
+      "weight": 0
+    }
+  ]
+}

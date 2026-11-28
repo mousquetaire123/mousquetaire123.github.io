@@ -4,5 +4,9 @@ db.json
 *.log
 node_modules/
 public/
+/source/_drafts/
 .deploy*/
 _multiconfig.yml
+/.ether-studio/
+/.ether-literature/
+/ÉTHER Studio.lnk

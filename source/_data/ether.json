@@ -1,0 +1,67 @@
+{
+  "assets": {
+    "day": {
+      "group": "scenery",
+      "file": "scenery/hero-light.webp",
+      "fallback": "placeholders/day.webp"
+    },
+    "night": {
+      "group": "scenery",
+      "file": "scenery/hero-nuit.webp",
+      "fallback": "placeholders/nuit.webp"
+    },
+    "mobile": {
+      "group": "scenery",
+      "file": "scenery/hero-mobile.webp"
+    },
+    "avatar": {
+      "group": "mio",
+      "file": "mio/avatar.webp",
+      "fallback": "brand/icon.svg"
+    },
+    "mio": {
+      "group": "mio",
+      "file": "mio/portrait.webp",
+      "name": "美緒"
+    },
+    "lena": {
+      "group": "lena",
+      "file": "lena/portrait.webp",
+      "name": "芙拉蒂蕾娜·米利杰"
+    },
+    "cover": {
+      "group": "scenery",
+      "file": "scenery/post-cover.webp",
+      "fallback": "placeholders/cover.webp"
+    }
+  },
+  "headers": {
+    "defaults": {
+      "day": "I01",
+      "night": "I02"
+    },
+    "routes": {}
+  },
+  "works": [
+    {
+      "id": "fletri",
+      "title": "枯萎",
+      "alternate": "Flétri",
+      "cover": "works/fletri.webp",
+      "fallback": "placeholders/fletri.svg"
+    },
+    {
+      "id": "sins",
+      "title": "七原罪",
+      "cover": "works/sins.webp",
+      "fallback": "placeholders/sins.svg"
+    },
+    {
+      "id": "permit",
+      "title": "情感许可证",
+      "cover": "works/permit.webp",
+      "fallback": "placeholders/permit.svg"
+    }
+  ],
+  "music": null
+}

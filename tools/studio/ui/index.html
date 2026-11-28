@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio-session" content="__STUDIO_SESSION__">
+  <title>ÉTHER Studio · 以太书写室</title>
+  <link rel="icon" href="/media/ether/brand/favicon.svg">
+  <link rel="stylesheet" href="/ether/theme.css">
+  <link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+  <header class="masthead">
+    <button class="icon-button" data-action="sidebar" data-icon="panel" title="折叠内容导航" aria-label="折叠内容导航"></button>
+    <button class="brand" data-section="workbench"><span class="brand-mark"></span><span><strong>ÉTHER <i>Studio</i></strong><small>以太书写室</small></span></button>
+    <div class="head-right">
+      <span class="workspace-label"></span>
+      <button class="button quiet" data-action="theme" data-icon="sun" id="theme">Light</button>
+      <button class="icon-button" data-action="focus-settings" data-icon="sliders" id="focus-settings" title="专注模式版式" aria-label="专注模式版式"></button>
+      <button class="button quiet" data-action="focus" data-icon="focus" id="focus">专注模式</button>
+    </div>
+  </header>
+  <main id="studio-grid">
+    <aside id="sidebar-pane">
+      <button class="button primary new-button" data-action="new" data-icon="plus">新建草稿</button>
+      <nav aria-label="工作区导航">
+        <button data-section="workbench" data-icon="grid">工作台</button>
+        <button data-section="posts" data-icon="article">文章管理</button>
+        <button data-section="drafts" data-icon="draft">草稿箱</button>
+        <button data-section="pages" data-icon="pages">独立页面</button>
+        <button data-section="taxonomy" data-icon="tag">分类与标签</button>
+        <button data-section="media" data-icon="image">素材库</button>
+        <button data-section="history" data-icon="history">版本历史</button>
+        <button data-section="build" data-icon="build">构建与部署</button>
+        <button data-section="mcp" data-icon="settings">Codex / MCP</button>
+        <button data-section="settings" data-icon="settings">系统设置</button>
+      </nav>
+      <div class="sidebar-docs">
+        <div class="sidebar-caption"><span>最近文档</span><button class="icon-button" data-action="browse" data-icon="search" title="查找文档" aria-label="查找文档"></button></div>
+        <div id="recent"></div>
+      </div>
+      <div class="mio-card" id="mio-card" hidden>
+        <img id="mio" width="42" height="42" alt="美緒">
+        <div><strong>美緒 <small>Mio</small></strong><p id="mio-note">书馆管理员</p></div>
+      </div>
+    </aside>
+    <div class="splitter" id="split-left" role="separator" tabindex="0" aria-label="调整导航栏宽度" aria-orientation="vertical"></div>
+    <section id="editor-pane" aria-label="写作区">
+      <div id="active-editor" hidden>
+        <div id="tabs" role="tablist" aria-label="打开的文档"></div>
+        <div class="document-header">
+          <div class="document-name"><p id="doc-type"></p><h1 id="doc-title"></h1></div>
+          <div class="document-actions">
+            <button class="icon-button" data-action="properties" data-icon="sliders" title="文章属性" aria-label="文章属性"></button>
+            <button class="icon-button" data-action="preview" data-icon="eye" title="显示或隐藏预览" aria-label="显示或隐藏预览"></button>
+            <button class="button" data-action="publish" id="publish" hidden>发布文章</button>
+            <button class="button primary" data-action="save" data-icon="save" id="save">保存</button>
+          </div>
+        </div>
+        <div id="editor-tools" aria-label="Markdown 工具">
+          <div class="tool-group">
+            <button title="撤销" data-action="undo" data-icon="undo">撤销</button><button title="重做" data-action="redo" data-icon="redo">重做</button>
+          </div>
+          <div class="tool-group">
+            <button title="标题" data-insert="heading">H<span aria-hidden="true">₁</span></button><button title="粗体" data-insert="bold"><b>B</b></button>
+            <button title="斜体" data-insert="italic"><i>I</i></button><button title="删除线" data-insert="strike"><s>S</s></button>
+            <button title="引用" data-insert="quote">❞</button><button title="无序列表" data-insert="list" data-icon="list">列表</button>
+          </div>
+          <div class="tool-group">
+            <button title="链接" data-insert="link" data-icon="link">链接</button><button title="插入素材" data-section="media" data-icon="image">素材</button>
+            <button title="代码块" data-action="code">⌘</button><button title="更多 Markdown" data-action="markdown-menu" data-icon="more">更多</button>
+            <button title="查找与替换" data-action="search" data-icon="search">查找</button>
+          </div>
+        </div>
+        <div id="conflict" hidden><span id="conflict-text"></span><button class="button" data-action="compare">比较与处理</button></div>
+        <div id="editor"></div>
+      </div>
+      <section id="manager" hidden></section>
+    </section>
+    <div class="splitter" id="split-right" role="separator" tabindex="0" aria-label="调整预览区宽度" aria-orientation="vertical"></div>
+    <section id="preview-pane" aria-label="文章预览">
+      <div class="preview-head">
+        <button class="icon-button mobile-back" data-action="preview" data-icon="panel" title="回到写作" aria-label="回到写作"></button>
+        <h2>实时预览</h2>
+        <div class="device-controls" aria-label="预览尺寸">
+          <button class="icon-button" data-size="desktop" data-icon="desktop" title="桌面" aria-label="桌面"></button>
+          <button class="icon-button" data-size="tablet" data-icon="tablet" title="平板" aria-label="平板"></button>
+          <button class="icon-button" data-size="phone" data-icon="phone" title="手机" aria-label="手机"></button>
+        </div>
+        <button class="icon-button" data-action="preview-theme" data-icon="sun" title="切换预览主题" aria-label="切换预览主题" id="preview-theme"></button>
+        <button class="icon-button" data-action="toc" data-icon="list" title="文章目录" aria-label="文章目录"></button>
+      </div>
+      <div id="preview-error" role="status" hidden></div>
+      <div id="toc" hidden></div>
+      <div id="preview-scroller"><iframe sandbox="allow-same-origin" title="Markdown 阅读预览" id="preview-frame"></iframe></div>
+    </section>
+  </main>
+  <footer class="statusbar">
+    <span id="save-state" role="status"><i></i> 正在打开书写室</span>
+    <span id="word-count"></span><span id="reading-time"></span>
+    <span class="status-spacer"></span><span id="encoding">UTF-8</span><span id="theme-state">Light</span>
+  </footer>
+  <dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" id="close-dialog" aria-label="关闭" data-icon="close"></button></div><div id="dialog-body"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+alternate: ''
+open_graph: {}
+menu:
+  home: / || home
+  文学: /literature/ || feather
+  archives: /archives/ || list-alt
+  关于: /about/ || user
+social:
+  github: 'https://github.com/mousquetaire123 || github || #191717'
+sidebar:
+  position: right
+  avatar: ether-avatar.svg
+modules:
+  player: false
+  fireworks: false
+  visibilityListener: false
+fireworks:
+  enable: false
+darkmode: false
+auto_dark:
+  enable: false
+loader:
+  start: false
+font:
+  loadFromGoogle: false
+widgets:
+  random_posts: false
+  recent_comments: false
+reward:
+  enable: false
+creative_commons:
+  license: ''
+homeConfig:
+  fixedCover: /ether/placeholders/day.webp
+icon:
+  favicon: /ether-icon.ico
+  apple_touch_icon: /ether-touch.png
+footer:
+  icon:
+    name: star
+    color: '#829BB5'

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="editor-token" content="EDITOR_TOKEN">
+  <title>博客工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/__editor/style.css">
+  <script src="/__editor/model.js" defer></script>
+  <script src="/__editor/app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/__editor/" aria-label="博客工作台"><span class="brand-mark">H<span>•</span></span><span><b>博客工作台</b><small id="theme-name">HEXO STUDIO</small></span></a>
+    <div class="header-right"><span class="local-badge"><i></i> 本地编辑</span><a href="/" target="_blank" rel="noopener">打开博客 ↗</a></div>
+  </header>
+  <main class="workspace">
+    <aside class="controls">
+      <div class="controls-heading"><h1 id="panel-title">站点设置</h1><span id="dirty-badge" class="saved-badge">已保存</span></div>
+      <nav class="tabs" aria-label="工作台功能">
+        <button type="button" data-tab="articles" aria-pressed="false">文章</button>
+        <button type="button" class="selected" data-tab="site" aria-pressed="true">站点</button>
+        <button type="button" data-tab="appearance" aria-pressed="false">外观</button>
+        <button type="button" data-tab="navigation" aria-pressed="false">导航</button>
+      </nav>
+      <form id="settings">
+        <section data-section="site">
+          <div class="section-title"><span>01</span><div><h2>介绍一下你的博客</h2><p>好的故事，从一个名字开始。</p></div></div>
+          <label>站点名称<input name="title" maxlength="100" required placeholder="给博客起个名字"></label>
+          <label>副标题<input name="subtitle" maxlength="200" placeholder="一句话，写下你的态度"></label>
+          <label>作者<input name="author" maxlength="100" placeholder="你的名字或昵称"></label>
+          <label>站点简介<textarea name="description" maxlength="1000" rows="4" placeholder="这里记录什么，又为什么而写？"></textarea><small>用于搜索结果和分享信息。</small></label>
+          <p id="shokax-settings" class="hint" hidden>ShokaX 的外观和导航设置在 _config.shokax.yml。</p>
+          <div class="note"><span>✦</span><p>右侧展示的是你的真实博客。先自由调整，满意后再保存。</p></div>
+        </section>
+        <section data-section="appearance" hidden>
+          <div class="section-title"><span>02</span><div><h2>找到喜欢的氛围</h2><p>从一张封面，到每一行文字。</p></div></div>
+          <div data-kira hidden><label>个人头像</label><div class="cover-actions"><img id="avatar-preview" width="48" height="48" alt="当前头像"><label class="secondary upload-button">更换头像<input id="avatar-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label></div><div class="divider"></div></div>
+          <label id="banner-label">顶部背景</label>
+          <div class="cover" id="cover-preview"><div><b>博客封面</b><span>建议使用横向图片</span></div></div>
+          <div class="cover-actions"><label class="secondary upload-button">上传图片<input id="banner-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label><button type="button" id="reset-banner" class="text-button">恢复默认封面</button></div>
+          <p class="hint">PNG / JPG / WebP / GIF，最大 8 MB</p>
+          <div class="divider"></div>
+          <div class="label-row"><label>配色</label><button type="button" id="reset-visual" class="text-button">恢复默认外观</button></div>
+          <div class="presets" aria-label="配色预设"><button type="button" data-preset="classic">海蓝</button><button type="button" data-preset="paper">纸间</button><button type="button" data-preset="garden">苔绿</button><button type="button" data-preset="lavender">暮紫</button></div>
+          <div class="colors">
+            <label><input type="color" name="accent">主题色</label><label><input type="color" name="background">页面背景</label>
+            <label><input type="color" name="text">文字颜色</label><label><input type="color" name="card">文章底色</label>
+          </div>
+          <div class="divider"></div>
+          <label>正文字体<select name="font" aria-label="正文字体"><option value="system">系统黑体 · 清晰日常</option><option value="serif">衬线宋体 · 纸上阅读</option><option value="rounded">中文黑体 · 简洁舒展</option></select></label>
+          <label class="range-label">正文字号<output data-output="fontSize"></output><input type="range" name="fontSize" aria-label="正文字号" min="12" max="24" step="1"></label>
+          <label class="range-label">文字行距<output data-output="lineHeight"></output><input type="range" name="lineHeight" aria-label="文字行距" min="1.3" max="2.4" step="0.1"></label>
+          <label class="range-label">页面宽度<output data-output="width"></output><input type="range" name="width" aria-label="页面宽度" min="800" max="1600" step="10"></label>
+          <label class="range-label">封面高度<output data-output="headerHeight"></output><input type="range" name="headerHeight" aria-label="封面高度" min="180" max="500" step="10"></label>
+          <label class="range-label">卡片圆角<output data-output="radius"></output><input type="range" name="radius" aria-label="卡片圆角" min="0" max="28" step="1"></label>
+          <label>侧栏位置<select name="sidebar" aria-label="侧栏位置"><option value="right">右侧</option><option value="left">左侧</option><option value="none">隐藏侧栏</option></select></label>
+        </section>
+        <section data-section="navigation" hidden>
+          <div class="section-title"><span>03</span><div><h2>给读者清晰的路标</h2><p>导航顺序与下方排列顺序一致。</p></div></div>
+          <div id="menu-items"></div>
+          <button type="button" class="secondary full-width" id="add-menu">＋ 添加导航</button>
+          <p class="hint">最多 8 项。站内地址以 / 开头，例如 /archives/；也支持完整的 https:// 链接。</p>
+        </section>
+      </form>
+      <form id="articles" hidden>
+        <div class="article-toolbar">
+          <button type="button" id="new-article" class="secondary">新建文章</button>
+          <button type="button" id="refresh-articles" class="text-button">刷新列表</button>
+        </div>
+        <label>文章与草稿<select id="article-list"></select></label>
+        <div id="article-fields" hidden>
+          <label>标题<input id="article-title" required placeholder="输入文章标题"></label>
+          <label for="article-body">正文（Markdown）</label>
+          <textarea id="article-body" rows="12" spellcheck="false" placeholder="开始写作…"></textarea>
+        </div>
+      </form>
+      <footer class="controls-footer">
+        <div id="notice" role="status" aria-live="polite">正在准备工作台…</div>
+        <div id="settings-actions" class="save-row"><button type="button" id="discard" class="secondary">撤销修改</button><button type="button" id="save" class="primary">保存设置</button></div>
+        <div id="article-actions" class="save-row" hidden><button type="button" id="save-article" class="secondary">保存草稿</button><button type="button" id="submit-article" class="primary">提交文章</button></div>
+      </footer>
+    </aside>
+    <section class="preview-pane" aria-label="博客预览">
+      <div class="preview-toolbar">
+        <div class="preview-title"><span class="preview-dot"></span><b>实时预览</b><small id="preview-label">桌面视图</small></div>
+        <div class="device-switch" aria-label="预览设备"><button type="button" data-device="desktop" class="selected" aria-pressed="true">桌面</button><button type="button" data-device="mobile" aria-pressed="false">手机</button></div>
+        <button type="button" class="text-button" id="refresh-preview" title="刷新预览">↻ 刷新</button>
+      </div>
+      <div class="preview-stage" id="preview-stage"><iframe id="preview" title="博客页面预览" src="/"></iframe></div>
+      <div class="publish-bar"><div><b>发布到 GitHub</b><span>备份源码并更新线上博客。本地草稿保留在电脑上。</span></div><button type="button" id="deploy" class="publish-button">保存并发布 ↗</button></div>
+      <details class="logs"><summary>操作日志 <span id="operation-label">就绪</span></summary><pre id="log" aria-live="polite">本地修改只在保存后写入项目文件。</pre></details>
+    </section>
+  </main>
+  <template id="menu-template"><div class="menu-row"><span class="menu-index"></span><div><input data-field="label" aria-label="导航名称" maxlength="30" placeholder="导航名称" required><input data-field="url" aria-label="导航链接" maxlength="500" placeholder="/archives/" required></div><button type="button" class="remove-menu" aria-label="删除导航">×</button></div></template>
+</body>
+</html>
