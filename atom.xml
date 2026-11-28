@@ -1,0 +1,158 @@
+<?xml version="1.0"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+    <author><name>夏樹ナツキ</name></author>
+    <id>https://mousquetaire123.github.io</id>
+    <title>ÉTHER · 以太</title>
+    <link href="https://mousquetaire123.github.io" />
+    <updated>2026-11-28T04:03:48.000Z</updated>
+    <entry>
+        <id>https://mousquetaire123.github.io/2026/11/28/birth-of-ether/</id>
+        <title>以太的诞生：从一次博客美化说起</title>
+        <link rel="alternate" href="https://mousquetaire123.github.io/2026/11/28/birth-of-ether/"/>
+        <content type="html">&lt;p&gt;&lt;em&gt;文 / 夏樹ナツキ&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;其实，最初并没有什么叫作「以太」的计划。&lt;/p&gt;
+&lt;p&gt;我只是想让自己的博客好看一点。&lt;/p&gt;
+&lt;p&gt;&lt;span id=&#34;more&#34;&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;h2 id=&#34;一-最初只是想换个样子&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#一-最初只是想换个样子&#34;&gt;#&lt;/a&gt; 一、最初，只是想换个样子&lt;/h2&gt;
+&lt;p&gt;在搭建个人博客的时候，我选择了 Hexo，并使用 ShokaX 作为主题。&lt;/p&gt;
+&lt;p&gt;ShokaX 本身已经是一个相当完善的主题，有着丰富的功能和不错的视觉表现。最初的我并没有开发一套独立主题的想法，只是觉得，既然是自己的博客，总应该有一些属于自己的东西。&lt;/p&gt;
+&lt;p&gt;于是，我开始制作一些美术素材，尝试更换背景、调整配色、修改页面布局。&lt;/p&gt;
+&lt;p&gt;那时候的想法很简单：让博客更符合自己的审美，仅此而已。&lt;/p&gt;
+&lt;p&gt;然而，当第一张素材被放进网页之后，我发现，原本的界面似乎又不那么适合它了。&lt;/p&gt;
+&lt;p&gt;于是修改界面。&lt;/p&gt;
+&lt;p&gt;修改完界面，又觉得字体不够协调。&lt;/p&gt;
+&lt;p&gt;调整完字体，又开始思考动画、光影和页面之间的视觉联系。&lt;/p&gt;
+&lt;p&gt;原本只是一次简单的博客美化，逐渐变成了一项不知道什么时候才能结束的工程。&lt;/p&gt;
+&lt;h2 id=&#34;二-从几张插画到纯白幻想&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#二-从几张插画到纯白幻想&#34;&gt;#&lt;/a&gt; 二、从几张插画到纯白幻想&lt;/h2&gt;
+&lt;p&gt;我一直很喜欢白色。&lt;/p&gt;
+&lt;p&gt;不是毫无层次的纯白，而是阳光穿过玻璃时的白色，是云层、花瓣、大理石与银色发丝共同构成的白色。&lt;/p&gt;
+&lt;p&gt;我也喜欢蓝色，喜欢它在不同光线下呈现出的变化。清晨的冰蓝、午后的天空，以及深夜近乎黑色的蓝。&lt;/p&gt;
+&lt;p&gt;于是，白色花廊、玻璃穹顶、远山、百合与月光，逐渐出现在博客的美术素材之中。&lt;/p&gt;
+&lt;p&gt;但我并不希望它成为一个堆满二次元插画的网站。&lt;/p&gt;
+&lt;p&gt;我喜欢二次元所带来的想象力，也喜欢极简主义所带来的秩序感。这两种审美并不矛盾。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;二次元是灵魂，极简主义是外表。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;我希望将丰富的美术细节留给插画，将简洁、清晰与克制留给界面。&lt;/p&gt;
+&lt;p&gt;后来，我为这种视觉风格取了一个名字：&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Pure White Fantasy —— 纯白幻想。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;它并不是一种已经成熟的设计流派，只是我对自己想要的视觉世界的一种概括。&lt;/p&gt;
+&lt;h2 id=&#34;三-美緒的出现&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#三-美緒的出现&#34;&gt;#&lt;/a&gt; 三、美緒的出现&lt;/h2&gt;
+&lt;p&gt;随着素材越来越多，我开始觉得，这个世界似乎还缺少一个人物。&lt;/p&gt;
+&lt;p&gt;于是，美緒（Mio）出现了。&lt;/p&gt;
+&lt;p&gt;银灰色的长发、青绿色的眼睛、白百合发饰与冰蓝色的丝带，逐渐成为她的标志。&lt;/p&gt;
+&lt;p&gt;起初，她或许只是博客中的一个人物形象。但随着立绘、服装、表情和交互不断完善，我开始思考，她究竟应该以怎样的身份存在于这个网站之中。&lt;/p&gt;
+&lt;p&gt;我不希望她只是一个悬浮在屏幕角落的看板娘。&lt;/p&gt;
+&lt;p&gt;如果这里是一座书馆，那么她便是书馆的管理员。&lt;/p&gt;
+&lt;p&gt;她喜欢阅读，喜欢整理书籍，也喜欢思考那些暂时没有答案的问题。她温柔，却并不意味着她必须认同所有观点；她安静，却也有属于自己的性格。&lt;/p&gt;
+&lt;p&gt;白天，她穿着白色的礼服，站在阳光照耀的庭院中。&lt;/p&gt;
+&lt;p&gt;夜晚，她换上深蓝色的衣裙，出现在月光下的花廊。&lt;/p&gt;
+&lt;p&gt;她有了自己的名字、服装、性格和故事。&lt;/p&gt;
+&lt;p&gt;不知不觉间，我已经不只是在制作博客素材，而是在构建一个小小的世界。&lt;/p&gt;
+&lt;h2 id=&#34;四-白昼与夜晚&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#四-白昼与夜晚&#34;&gt;#&lt;/a&gt; 四、白昼与夜晚&lt;/h2&gt;
+&lt;p&gt;大多数网站的深色模式，主要是为了改善夜间的阅读体验。&lt;/p&gt;
+&lt;p&gt;但在设计以太的时候，我想尝试另一种可能。&lt;/p&gt;
+&lt;p&gt;如果白天和夜晚本身就是两套完整的美术场景呢？&lt;/p&gt;
+&lt;p&gt;于是，日间模式拥有了明亮的天空、玻璃穹顶与白色庭院；夜间模式则拥有了月亮、星空、深蓝色的花廊，以及完全不同的环境光线。&lt;/p&gt;
+&lt;p&gt;美緒也会随着昼夜更换服装。&lt;/p&gt;
+&lt;p&gt;我希望访客切换主题时，感受到的不是网页颜色发生了变化，而是同一个地方迎来了不同的时间。&lt;/p&gt;
+&lt;p&gt;白天的以太与夜晚的以太，各自拥有完整的视觉表达，却仍然能够被辨认为同一个世界。&lt;/p&gt;
+&lt;p&gt;它们不是彼此的反色，而是彼此的另一面。&lt;/p&gt;
+&lt;h2 id=&#34;五-当主题不再只是主题&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#五-当主题不再只是主题&#34;&gt;#&lt;/a&gt; 五、当主题不再只是主题&lt;/h2&gt;
+&lt;p&gt;开发逐渐超出了最初的预期。&lt;/p&gt;
+&lt;p&gt;首页、文学馆、归档、关于页面、人物交互、主题切换、标题动画，以及独立的内容管理工具 ÉTHER Studio……&lt;/p&gt;
+&lt;p&gt;越来越多原本不在计划之中的东西，被加入了这个项目。&lt;/p&gt;
+&lt;p&gt;回过头来，我才意识到，自己最初只是想给 ShokaX 换几张图片，最后却逐渐构建出了一整套属于自己的主题与设计体系。&lt;/p&gt;
+&lt;p&gt;当然，以太并不是从零开始的。&lt;/p&gt;
+&lt;p&gt;Hexo 提供了博客的基础，ShokaX 则是整个项目最初的起点。没有这些开源项目，我也很难如此自由地尝试自己的想法。&lt;/p&gt;
+&lt;p&gt;我并不打算抹去这段历史，也不会将他人的成果归为己有。&lt;/p&gt;
+&lt;p&gt;只是随着设计不断演进，ShokaX 逐渐成为以太的历史与技术基础，而以太则拥有了属于自己的视觉语言、品牌理念和发展方向。&lt;/p&gt;
+&lt;p&gt;这是一种自然的演变，而不是一开始就制定好的目标。&lt;/p&gt;
+&lt;h2 id=&#34;六-关于-ai-与创作&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#六-关于-ai-与创作&#34;&gt;#&lt;/a&gt; 六、关于 AI 与创作&lt;/h2&gt;
+&lt;p&gt;在以太的开发过程中，AI 参与了许多工作。&lt;/p&gt;
+&lt;p&gt;从美术素材的生成，到代码的编写、界面的调整，再到设计方案的讨论，ChatGPT 与 Codex 都提供了帮助。&lt;/p&gt;
+&lt;p&gt;它们让许多原本需要投入大量时间才能实现的想法，有了被实际呈现出来的可能。&lt;/p&gt;
+&lt;p&gt;但工具能够实现一个想法，并不意味着它能够替我决定自己想要什么。&lt;/p&gt;
+&lt;p&gt;一张插画是否合适，一个动画是否多余，一种配色是否符合整体气质，一个功能是否真的有存在的必要，这些问题依然需要不断地判断与取舍。&lt;/p&gt;
+&lt;p&gt;有时，生成出来的素材并不符合预期。&lt;/p&gt;
+&lt;p&gt;有时，一个已经实现的设计又被推翻。&lt;/p&gt;
+&lt;p&gt;也有时，只是为了调整一个很小的细节，就需要反复修改。&lt;/p&gt;
+&lt;p&gt;以太并不是由某一条提示词直接生成的成品，而是在一次次尝试、否定、修改和选择中逐渐形成的。&lt;/p&gt;
+&lt;p&gt;AI 降低了实现想法的门槛，却没有消除创作本身所需要的思考。&lt;/p&gt;
+&lt;h2 id=&#34;七-为什么叫作以太&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#七-为什么叫作以太&#34;&gt;#&lt;/a&gt; 七、为什么叫作以太&lt;/h2&gt;
+&lt;p&gt;随着这个网站逐渐拥有自己的形象，我也开始思考，它究竟应该是一个怎样的地方。&lt;/p&gt;
+&lt;p&gt;我喜欢计算机，喜欢数学，也喜欢文学与哲学。&lt;/p&gt;
+&lt;p&gt;我学习一些知识，并不总是因为它们能够带来什么实际收益；我写下一些故事，也并不一定期待它们被多少人阅读。&lt;/p&gt;
+&lt;p&gt;有些事情，仅仅因为喜欢，就已经拥有了去做的理由。&lt;/p&gt;
+&lt;p&gt;我希望自己的博客能够容纳这些不同的兴趣。&lt;/p&gt;
+&lt;p&gt;它不必局限于技术，也不必局限于文学。不必迎合某一种固定的读者，更不必为了证明自身的价值而不断追逐流量。&lt;/p&gt;
+&lt;p&gt;它可以收藏一篇算法笔记，也可以收藏一部长篇小说；可以记录一个经过反复推敲的观点，也可以留下一句偶然想到的话。&lt;/p&gt;
+&lt;p&gt;于是，有了 ÉTHER · 以太。&lt;/p&gt;
+&lt;p&gt;我将它定义为一座个人数字书馆。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;它的核心并不是白色，而是留白。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;留白意味着不必填满所有空间，不必解释所有问题，也不必急于为每一种思想寻找一个确定的答案。&lt;/p&gt;
+&lt;p&gt;世界已经足够拥挤了。&lt;/p&gt;
+&lt;p&gt;我想为自己的文字，留下一处安静的地方。&lt;/p&gt;
+&lt;h2 id=&#34;八-尚未完成的书馆&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#八-尚未完成的书馆&#34;&gt;#&lt;/a&gt; 八、尚未完成的书馆&lt;/h2&gt;
+&lt;p&gt;如今，以太已经拥有了自己的首页、美术风格、人物设定与设计理念。&lt;/p&gt;
+&lt;p&gt;但它依然远没有完成。&lt;/p&gt;
+&lt;p&gt;文学馆还有许多等待上架的作品，移动端体验仍然需要改善，阅读功能也有继续完善的空间。&lt;/p&gt;
+&lt;p&gt;甚至在网站拥有了相当完整的视觉表现之后，最容易找到的文章，仍然可能是 Hexo 默认的《Hello World》。&lt;/p&gt;
+&lt;p&gt;想到这里，其实有些好笑。&lt;/p&gt;
+&lt;p&gt;我花了许多时间建造一座书馆，却还没有来得及把书放进去。&lt;/p&gt;
+&lt;p&gt;不过，我并不认为这是一件坏事。&lt;/p&gt;
+&lt;p&gt;以太本来就不是一个必须在某个期限内完成的商业项目。我可以慢慢完善它，在有新的想法时继续修改，在有新的作品时继续填充。&lt;/p&gt;
+&lt;p&gt;也许几年之后再回头看，今天的设计仍然会显得稚嫩。&lt;/p&gt;
+&lt;p&gt;但那也是它成长的一部分。&lt;/p&gt;
+&lt;h2 id=&#34;尾声&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#尾声&#34;&gt;#&lt;/a&gt; 尾声&lt;/h2&gt;
+&lt;p&gt;如果最初有人告诉我，只是给博客换几张图片，最后会做出一整套主题、一个原创角色、一座文学书馆，甚至一个独立的内容管理工具，我大概不会相信。&lt;/p&gt;
+&lt;p&gt;毕竟，我当时真的只是想让博客好看一点。&lt;/p&gt;
+&lt;p&gt;至于后来为什么做了这么多，大概也没有什么特别复杂的理由。&lt;/p&gt;
+&lt;p&gt;只是喜欢而已。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;而喜欢，本身就是一个足够好的理由。&lt;/strong&gt;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;blockquote&gt;
+&lt;p&gt;言葉は、世界の余白に。&lt;/p&gt;
+&lt;p&gt;文字，留在世界的空白处。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;ÉTHER · 以太&lt;/p&gt;
+&lt;p&gt;夏樹ナツキ&lt;/p&gt;
+</content>
+        <updated>2026-11-28T04:03:48.000Z</updated>
+    </entry>
+    <entry>
+        <id>https://mousquetaire123.github.io/2026/07/03/My-New-Post/</id>
+        <title>修钟表的人</title>
+        <link rel="alternate" href="https://mousquetaire123.github.io/2026/07/03/My-New-Post/"/>
+        <content type="html">
+&lt;p id=&#34;修钟表的人&#34;&gt;凌晨四点，老陈拧开工作台上的灯。暖黄的光晕里，上百只钟表同时发出“滴答”声，像一场细密的雨。他用指腹摩挲着一枚芝麻大小的齿轮，上面有肉眼几乎看不见的磨损——这是一块民国怀表，主人说它走得慢了，慢得像在等什么人。&lt;/p&gt;
+&lt;p&gt;老陈修钟表四十二年。铺子在巷子深处，没有招牌，只有门上用白漆写着“修钟表”三个字，被风雨侵蚀得斑驳。来的人多是熟客，捧着一只停摆的表来，像捧着一个死去的时辰。老陈从不问他们急不急，只是说：“搁下吧，修好了叫你。”有时候一搁就是半年。他不是偷懒，他是在等。等表里的尘埃落定，等那些相互咬合的齿轮重新找到彼此的节奏。&lt;/p&gt;
+&lt;p&gt;有一次，一位老人拿来一只瑞士老表，说是在抽屉里睡了三十年。老陈拆开时，发现一根游丝断了，断口处结着翠绿的铜锈，像时间本身开出的花。他找遍全城找不到配件，最后从自己收藏的一只废表上拆下一根相近的，用镊子弯了整整三天。装上那天，表针开始走动，发出三十年来的第一声“滴答”。老人取表时眼圈红了，说那是他过世妻子的表。&lt;/p&gt;
+&lt;p&gt;“时间能修吗？”我曾这样问他。老陈推了推老花镜，说：“时间修不了，但记时间的物件可以。就像镜子碎了，修好它，你照见的还是原来的脸。”他说话的时候，手里的活计不停，一只上海牌手表在他掌心里渐渐苏醒。窗外，一只麻雀啄着窗台上的面包屑，啄一下，抬头看一眼，像在确认时间的进度。&lt;/p&gt;
+&lt;p&gt;前些日子，有个年轻人带来一只智能手表，说屏幕碎了。老陈看了半天，说：“这个我修不了，里面没有齿轮。”年轻人有些失望，嘟囔着“那就买新的吧”走了。老陈望着他的背影，忽然说：“以前的东西坏了，想着修；现在的东西坏了，想着换。表是这样，人也是这样。”他说这话时，正在擦拭一只座钟的黄铜摆锤，那锤子一左一右，晃了快一百年。&lt;/p&gt;
+&lt;p&gt;最后一颗螺丝拧紧，老陈把怀表翻过来，对着灯光看。表盘上的罗马数字已经发黄，时针和分针重合在十二点的位置。他上满发条，贴耳倾听——机芯深处传来平稳的跳动，像一颗重新开始搏动的心脏。&lt;/p&gt;
+&lt;p&gt;窗外天已大亮。满屋子的钟表忽然同时指向六点，铃声响成一片，仿佛一场盛大的报时。老陈坐在声音中央，像一个被时间遗忘的人。他知道，再过几个小时，那位老人会来取表。他会把怀表递过去，什么都不说。而那块表会重新开始走，走得准准的，好像从来没有停过。&lt;/p&gt;
+&lt;p&gt;只是他不知道，时间在表里流，在他们之间流。修表的人修的不是时间，是人心深处那些不肯停摆的念想。每一只被修好的表里，都住着一个不愿老去的人。&lt;/p&gt;
+</content>
+        <updated>2026-07-03T14:49:13.000Z</updated>
+    </entry>
+    <entry>
+        <id>https://mousquetaire123.github.io/2026/07/03/hello-world/</id>
+        <title>Hello World</title>
+        <link rel="alternate" href="https://mousquetaire123.github.io/2026/07/03/hello-world/"/>
+        <content type="html">&lt;p&gt;Welcome to &lt;a href=&#34;https://hexo.io/&#34;&gt;Hexo&lt;/a&gt;! This is your very first post. Check &lt;a href=&#34;https://hexo.io/docs/&#34;&gt;documentation&lt;/a&gt; for more info. If you get any problems when using Hexo, you can find the answer in &lt;a href=&#34;https://hexo.io/docs/troubleshooting.html&#34;&gt;troubleshooting&lt;/a&gt; or you can ask me on &lt;a href=&#34;https://github.com/hexojs/hexo/issues&#34;&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&#34;quick-start&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#quick-start&#34;&gt;#&lt;/a&gt; Quick Start&lt;/h2&gt;
+&lt;h3 id=&#34;create-a-new-post&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#create-a-new-post&#34;&gt;#&lt;/a&gt; Create a new post&lt;/h3&gt;
+&lt;pre class=&#34;shiki shiki-themes vitesse-light vitesse-dark&#34; style=&#34;background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee&#34; tabindex=&#34;0&#34;&gt;&lt;code class=&#34;language-bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span style=&#34;color:#59873A;--shiki-dark:#80A665&#34;&gt;$&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; hexo&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; new&lt;/span&gt;&lt;span style=&#34;color:#B5695977;--shiki-dark:#C98A7D77&#34;&gt; &#34;&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt;My New Post&lt;/span&gt;&lt;span style=&#34;color:#B5695977;--shiki-dark:#C98A7D77&#34;&gt;&#34;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&#34;https://hexo.io/docs/writing.html&#34;&gt;Writing&lt;/a&gt;&lt;/p&gt;
+&lt;h3 id=&#34;run-server&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#run-server&#34;&gt;#&lt;/a&gt; Run server&lt;/h3&gt;
+&lt;pre class=&#34;shiki shiki-themes vitesse-light vitesse-dark&#34; style=&#34;background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee&#34; tabindex=&#34;0&#34;&gt;&lt;code class=&#34;language-bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span style=&#34;color:#59873A;--shiki-dark:#80A665&#34;&gt;$&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; hexo&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; server&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&#34;https://hexo.io/docs/server.html&#34;&gt;Server&lt;/a&gt;&lt;/p&gt;
+&lt;h3 id=&#34;generate-static-files&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#generate-static-files&#34;&gt;#&lt;/a&gt; Generate static files&lt;/h3&gt;
+&lt;pre class=&#34;shiki shiki-themes vitesse-light vitesse-dark&#34; style=&#34;background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee&#34; tabindex=&#34;0&#34;&gt;&lt;code class=&#34;language-bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span style=&#34;color:#59873A;--shiki-dark:#80A665&#34;&gt;$&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; hexo&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; generate&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&#34;https://hexo.io/docs/generating.html&#34;&gt;Generating&lt;/a&gt;&lt;/p&gt;
+&lt;h3 id=&#34;deploy-to-remote-sites&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#deploy-to-remote-sites&#34;&gt;#&lt;/a&gt; Deploy to remote sites&lt;/h3&gt;
+&lt;pre class=&#34;shiki shiki-themes vitesse-light vitesse-dark&#34; style=&#34;background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee&#34; tabindex=&#34;0&#34;&gt;&lt;code class=&#34;language-bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span style=&#34;color:#59873A;--shiki-dark:#80A665&#34;&gt;$&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; hexo&lt;/span&gt;&lt;span style=&#34;color:#B56959;--shiki-dark:#C98A7D&#34;&gt; deploy&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;More info: &lt;a href=&#34;https://hexo.io/docs/one-command-deployment.html&#34;&gt;Deployment&lt;/a&gt;&lt;/p&gt;
+</content>
+        <updated>2026-07-03T14:06:32.000Z</updated>
+    </entry>
+</feed>

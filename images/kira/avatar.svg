@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Mousquetaire">
+  <defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#31aeff"/><stop offset="1" stop-color="#9090ff"/></linearGradient></defs>
+  <rect width="256" height="256" rx="128" fill="#edf5ff"/>
+  <circle cx="128" cy="128" r="108" fill="url(#a)"/>
+  <path d="M67 171V85h23l38 49 38-49h23v86h-23v-52l-38 47-38-47v52z" fill="#fff"/>
+</svg>
