@@ -212,6 +212,9 @@
     });
     restoreMascot();
   }
+  const workSidebar = document.querySelector('.work-sidebar');
+  const activeChapter = workSidebar?.querySelector('[aria-current="page"]');
+  if (activeChapter) workSidebar.scrollTop = activeChapter.offsetTop - workSidebar.clientHeight / 2;
   for (const trigger of document.querySelectorAll('#nav .toggle, .article-toc')) {
     const drawer = document.getElementById(trigger.getAttribute('aria-controls'));
     let section;
@@ -219,6 +222,9 @@
       event.stopImmediatePropagation();
       drawer.showModal();
       trigger.setAttribute('aria-expanded', 'true');
+      if (drawer.id === 'ether-work-toc') {
+        drawer.querySelector('[aria-current="page"]')?.scrollIntoView({block: 'center', behavior: 'instant'});
+      }
     }, true);
     drawer.addEventListener('close', () => {
       trigger.setAttribute('aria-expanded', 'false');
