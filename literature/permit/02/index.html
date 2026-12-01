@@ -1,0 +1,735 @@
+<!DOCTYPE html><html lang="zh-CN"><head><script>window.etherTheme = (function createEtherTheme() {
+  const modeKey = 'ether-theme-mode';
+  const positionKey = 'ether-solar-position';
+  const modes = ['light', 'dark', 'system', 'solar'];
+  const scheme = matchMedia('(prefers-color-scheme:dark)');
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function write(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {}
+  }
+  function storedPosition() {
+    try {
+      const value = JSON.parse(read(positionKey));
+      const coords = value?.coords;
+      if (Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+        Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180 && Number.isFinite(value.updatedAt)) return value;
+    } catch {}
+    return null;
+  }
+  // NOAA fractional-year equations. Compare solar elevation to the standard
+  // sunrise/sunset threshold, using UTC and geographic longitude directly.
+  function afterSunset(now, [latitude, longitude]) {
+    const year = now.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const day = Math.floor((now.getTime() - start) / 86400000);
+    const days = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    const g = 2 * Math.PI / days * (day + minutes / 1440 - .5);
+    const {sin, cos} = Math;
+    const equation = 229.18 * (.000075 + .001868 * cos(g) - .032077 * sin(g)
+      - .014615 * cos(2 * g) - .040849 * sin(2 * g));
+    const declination = .006918 - .399912 * cos(g) + .070257 * sin(g)
+      - .006758 * cos(2 * g) + .000907 * sin(2 * g)
+      - .002697 * cos(3 * g) + .00148 * sin(3 * g);
+    const rad = Math.PI / 180;
+    const hourAngle = ((minutes + equation + 4 * longitude) / 4 - 180) * rad;
+    const lat = latitude * rad;
+    const sinAltitude = sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle);
+    return sinAltitude < sin(-.833 * rad);
+  }
+  const savedMode = read(modeKey);
+  const legacy = read('theme');
+  let mode = modes.includes(savedMode) ? savedMode : (legacy === 'dark' || legacy === 'light' ? legacy : 'system');
+  let position = storedPosition();
+  return {
+    get mode() { return mode; },
+    get hasPosition() { return position !== null; },
+    get needsPositionRefresh() { return !position || Date.now() - position.updatedAt > 30 * 60 * 1000; },
+    setMode(value) {
+      if (!modes.includes(value)) return;
+      mode = value;
+      write(modeKey, mode);
+    },
+    setPosition(coords) {
+      position = coords ? {
+        coords: [coords.latitude, coords.longitude].map(value => Math.round(value * 10) / 10),
+        updatedAt: Date.now()
+      } : null;
+      write(positionKey, position && JSON.stringify(position));
+    },
+    apply(now = new Date()) {
+      const dark = mode === 'dark' || (mode !== 'light' &&
+        (mode === 'solar' && position ? afterSunset(now, position.coords) : scheme.matches));
+      if (dark) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      // Keep the upstream theme's early initializer in sync with the effective color.
+      const effective = dark ? 'dark' : 'light';
+      if (read(modeKey) !== mode) write(modeKey, mode);
+      if (read('theme') !== effective) write('theme', effective);
+      return dark;
+    }
+  };
+})(); window.etherTheme.apply();</script><script>(function selectHero(pools) {
+    function draw(entries) {
+      let roll = Math.random() * entries.reduce((sum, entry) => sum + entry.weight, 0);
+      return entries.find(entry => (roll -= entry.weight) < 0) || entries[entries.length - 1];
+    }
+    const day = draw(draw(pools.day).items), night = draw(draw(pools.night).items);
+    const dark = window.etherTheme.apply();
+    if (pools.intro === 'home') {
+      const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      let firstVisit = false;
+      try {
+        const key = 'ether-awakening-v1';
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, 'seen');
+          firstVisit = true;
+        }
+      } catch {}
+      if (reloaded || firstVisit) {
+        document.documentElement.dataset.etherIntro = 'full';
+        addEventListener('pageshow', event => {
+          if (event.persisted) delete document.documentElement.dataset.etherIntro;
+        });
+      }
+    } else if (pools.intro === 'short') {
+      document.documentElement.dataset.etherIntro = 'short';
+    }
+    window.etherHero = (isDark = dark) => {
+      if (matchMedia('(max-width:640px)').matches) {
+        return (isDark ? pools.phoneNight || night.mobile : pools.phoneDay || day.mobile);
+      }
+      return (isDark ? night : day).desktop;
+    };
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = window.etherHero();
+    document.head.append(link);
+  })({"day":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/light/mio-inner-hero-day.webp","mobile":"/assets/ether/mobile/mio-inner-hero-day-mobile.webp"}]}],"night":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/nuit/mio-inner-hero-night.webp","mobile":"/assets/ether/mobile/mio-inner-hero-night-mobile.webp"}]}],"phoneDay":null,"phoneNight":null,"intro":null})</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#222"><meta http-equiv="X-UA-COMPATIBLE" content="IE=edge,chrome=1"><meta name="renderer" content="webkit"><link rel="icon" type="image/ico" sizes="32x32" href="/assets/ether-icon.ico"><link rel="icon" type="image/svg+xml" href="/ether/brand/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/ether-touch.png"><link rel="alternate" href="/rss.xml" title="ÉTHER · 以太" type="application/rss+xml"><link rel="alternate" href="/atom.xml" title="ÉTHER · 以太" type="application/atom+xml"><link rel="alternate" type="application/json" title="ÉTHER · 以太" href="https://mousquetaire123.github.io/feed.json"><link rel="preconnect" href="https://s4.zstatic.net"><link rel="preconnect" href="https://at.alicdn.com"><link rel="modulepreload" href="/js/siteInit.js"><link rel="modulepreload" href="/js/nyx-player-YBKBM7JU.js"><link rel="modulepreload" href="/js/copy-tex-3WO4Z76C.js"><link rel="modulepreload" href="/js/post-UXDUNQN7.js"><link rel="modulepreload" href="/js/chunk-FPVJSUQ2.js"><link rel="modulepreload" href="/js/chunk-J3REPQYS.js"><link rel="stylesheet" href="/css/siteInit.css" media="none" onload="this.media='all'"><meta name="description" content="文字，留在世界的空白处。"><link rel="canonical" href="https://mousquetaire123.github.io/literature/permit/02/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第二章　第三个人">
+<meta property="og:url" content="https://mousquetaire123.github.io/literature/permit/02/index.html">
+<meta property="og:site_name" content="ÉTHER · 以太">
+<meta property="og:description" content="《情感许可证》 第二章：第三个人 公元2063年 · 秋 《公民情感保护法》修订草案，第四条：为保障家庭关系的稳定与和谐，公民申请持续性情感许可时，应依法履行直系亲属告知义务。直系亲属有权就可能受到影响的合法权益提出意见。有关意见应当得到充分尊重。 一 立法听证会召开那天，许临正在上班。 上午九点，市民服务中心的电视准时切换到了听证会直播。 一位头发花白的教授站在发言席前。 “首先，我必须强调，我">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T01:56:21.044Z">
+<meta property="article:modified_time" content="2026-12-01T01:56:21.043Z">
+<meta property="article:author" content="夏樹ナツキ">
+<meta name="twitter:card" content="summary"><link rel="stylesheet" href="/css/post.css?v=0.5.4"><!-- 临时处理--><title>第二章　第三个人</title><meta name="generator" content="Hexo 8.1.2"><meta name="author" content="夏樹ナツキ"><link rel="stylesheet" href="/ether/theme.css"><link rel="stylesheet" href="/ether/icons.css"></head><body itemscope="" itemtype="http://schema.org/WebPage" class="literary"><a class="skip" href="#main">跳至正文</a><div id="loading" class="ether-loader" aria-hidden="true"><img width="52" height="52" alt="" src="/assets/ether/system/mio-loading.webp"><span>✧</span></div><div id="pagefind_mount"></div><div id="container"><header id="header" itemscope="" itemtype="http://schema.org/WPHeader"><div class="inner"><div id="brand"><div class="pjax"><h1 itemprop="name headline">情感许可证</h1></div></div><nav id="nav" class="ether-centered-search"><div class="inner"><button class="toggle" type="button" aria-label="主导航" aria-controls="ether-menu" aria-expanded="false"><div class="lines" aria-hidden="true"><span class="line"></span><span class="line"></span><span class="line"></span></div></button><ul class="menu"><li class="item title"><a href="/" rel="start"><img alt="" width="36" height="36" src="/ether/brand/icon.svg"><span>ÉTHER</span></a></li></ul><ul class="right" id="rightNav"><li class="item theme">
+      <button type="button" class="theme-trigger" aria-label="外观设置" aria-expanded="false" aria-controls="ether-theme-options">
+        <i class="ic i-sun" aria-hidden="true"></i>
+      </button>
+      <div id="ether-theme-options" class="theme-options" role="group" aria-label="外观设置" hidden="">
+        <button type="button" data-theme-choice="light">日间</button>
+        <button type="button" data-theme-choice="dark">夜间</button>
+        <button type="button" data-theme-choice="system">跟随系统</button>
+        <button type="button" data-theme-choice="solar">按日出日落</button>
+        <p class="theme-status" role="status"></p>
+        <div class="mascot-option"><button type="button" class="mascot-toggle" aria-controls="ether-mascot" aria-pressed="false">美緒阅读助手 <span aria-hidden="true">关</span></button></div>
+      </div></li><li class="item search"><button type="button" class="open-search" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="ether-search-dialog"><i class="ic i-search" aria-hidden="true"></i><span class="search-label">搜索文章</span></button></li></ul></div></nav></div><div class="pjax ether-route-cover" id="imgs"><noscript><img alt="" src="/assets/ether/characters/mio/light/mio-inner-hero-day.webp"></noscript><img loading="eager" decoding="async" fetchpriority="high" alt=""><script>document.currentScript.previousElementSibling.src = window.etherHero()</script></div></header><div id="waves"><svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs><g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0"></use><use xlink:href="#gentle-wave" x="48" y="3"></use><use xlink:href="#gentle-wave" x="48" y="5"></use><use xlink:href="#gentle-wave" x="48" y="7"></use></g></svg></div><main id="content"><div class="inner"><div class="pjax" id="main" tabindex="-1"><div class="page wrap"><article class="post block" itemscope="itemscope" itemtype="http://schema.org/Article" data-pagefind-body="data-pagefind-body" lang="zh-CN"><link itemprop="mainEntityOfPage" href="https://mousquetaire123.github.io/literature/permit/02/index.html"><span hidden="hidden" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><meta itemprop="image" content="/assets/ether/characters/mio/avatar/mio-avatar.webp"><meta itemprop="name" content="夏樹ナツキ"><meta itemprop="description" content="言葉は、世界の余白に。, 文字，留在世界的空白处。"></span><span hidden="hidden" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization"><meta itemprop="name" content="ÉTHER · 以太"></span><div class="body md" itemprop="articleBody"><p><a class="reading-link" href="/literature/">返回文学书架</a></p><p class="reading-byline">夏樹ナツキ</p><h2>第二章　第三个人</h2><p>《情感许可证》</p>
+<p>第二章：第三个人</p>
+<p>公元2063年 · 秋</p>
+<p>《公民情感保护法》修订草案，第四条：为保障家庭关系的稳定与和谐，公民申请持续性情感许可时，应依法履行直系亲属告知义务。直系亲属有权就可能受到影响的合法权益提出意见。有关意见应当得到充分尊重。</p>
+<p>一</p>
+<p>立法听证会召开那天，许临正在上班。</p>
+<p>上午九点，市民服务中心的电视准时切换到了听证会直播。</p>
+<p>一位头发花白的教授站在发言席前。</p>
+<p>“首先，我必须强调，我们今天讨论的，不是要不要尊重爱情双方的意愿。”</p>
+<p>教授扶了扶眼镜。</p>
+<p>“这一原则已经得到法律确认，不容动摇。”</p>
+<p>台下响起掌声。</p>
+<p>“但是，我们必须承认一个现实问题。人不是孤立存在的，任何一段情感关系，都可能影响到其他人。”</p>
+<p>“尤其是家庭。”</p>
+<p>教授举起一份调查报告。</p>
+<p>“过去三个月，我们收到大量家庭投诉。有父母反映，子女在未经家庭知晓的情况下建立正式情感关系，随后搬离共同住所，甚至改变原有的经济安排。”</p>
+<p>“我们当然不能要求子女永远服从父母。”</p>
+<p>他停顿了一下。</p>
+<p>“但我们是否可以要求他们给予父母最基本的尊重？”</p>
+<p>大屏幕上随即出现一行字。</p>
+<p>“知情不等于干涉，尊重不等于服从。”</p>
+<p>许临点了点头。</p>
+<p>他觉得这句话很有道理。</p>
+<p>发言结束后，一位年轻女性走上发言席。</p>
+<p>她叫陈妍，二十三岁。</p>
+<p>“我支持这项修订。”</p>
+<p>她的声音有些颤抖。</p>
+<p>“去年，我姐姐和一个男人建立了亲密关系。那个男人一直要求她替自己还债，还让她辞掉工作。”</p>
+<p>“后来我们才知道，他们早就办理了情感许可证。”</p>
+<p>“我姐姐认为，既然他们的感情是合法的，家里就不应该干涉。”</p>
+<p>“等我们发现问题时，她已经失去了大部分积蓄。”</p>
+<p>会场安静下来。</p>
+<p>陈妍低头擦了擦眼睛。</p>
+<p>“我不是说所有恋爱都需要父母批准。”</p>
+<p>“我只是想问，为什么法律允许两个人建立一段可能影响整个家庭的关系，却不允许其他家人提前知道？”</p>
+<p>主持人表示理解。</p>
+<p>网络直播间里，支持意见迅速增加。</p>
+<p>许临也有些动容。</p>
+<p>他想起自己曾经处理过的类似申请。</p>
+<p>确实有人利用情感关系进行经济控制。</p>
+<p>虽然情感许可证并不意味着一个人可以合法伤害另一个人，但有些人把它当成了感情正当性的证明。</p>
+<p>许临觉得，增加知情程序或许能够减少这样的情况。</p>
+<p>随后，一位来自民间法律研究机构的代表提出异议。</p>
+<p>“我想问陈女士一个问题。”</p>
+<p>“您姐姐遭受的伤害，究竟是因为家人不知道她在恋爱，还是因为那个男人实施了经济控制？”</p>
+<p>陈妍愣了一下。</p>
+<p>“都有。”</p>
+<p>“那么，是否应该加强对经济控制和财产侵害的处罚，而不是扩大对私人情感的审批？”</p>
+<p>陈妍沉默片刻。</p>
+<p>“可如果我们提前知道，就有机会阻止这一切。”</p>
+<p>“您当然可以提醒她、劝告她，甚至在发现违法行为时报警。”</p>
+<p>代表看着台下。</p>
+<p>“但我们必须区分一件事。”</p>
+<p>“防止一个人受到伤害，与替一个成年人决定可以喜欢谁，是两种不同的权力。”</p>
+<p>这句话引起了一阵议论。</p>
+<p>很快，有人反驳：</p>
+<p>“难道要等到伤害真正发生，法律才能介入吗？”</p>
+<p>“难道家庭没有预防风险的权利吗？”</p>
+<p>主持人不得不敲响桌上的铃。</p>
+<p>听证会最终没有得出统一结论。</p>
+<p>不过，当天晚上，几乎所有媒体都采用了相同的标题。</p>
+<p>《情感保护法拟进一步完善家庭知情权》。</p>
+<p>许临看完新闻，给林澈发了条消息。</p>
+<p>“看来很快就要增加家庭通知了。”</p>
+<p>林澈回复：</p>
+<p>“通知倒没什么。”</p>
+<p>过了一会儿，她又发来一句：</p>
+<p>“我只是担心，通知会不会慢慢变成征求同意。”</p>
+<p>许临笑了笑。</p>
+<p>“不会的。听证会上不是说了吗？知情不等于干涉。”</p>
+<p>“但愿吧。”</p>
+<p>二</p>
+<p>修订案于十月正式通过。</p>
+<p>与第一次立法时一样，社会舆论总体表示欢迎。</p>
+<p>新规定没有增加审批人，也没有赋予亲属否决权。</p>
+<p>它只是要求系统在情感许可证生效后，向双方的直系亲属发送通知。</p>
+<p>许临觉得，这是一次相当温和的调整。</p>
+<p>然而，新规定施行的第三天，他就遇到了一位特殊的申请人。</p>
+<p>那是一个二十二岁的年轻女人。</p>
+<p>她在窗口前坐下，递交了两份材料。</p>
+<p>“您好，我想申请情感许可证。”</p>
+<p>许临接过材料。</p>
+<p>“您和申请对象都已经成年，身份验证也没有问题。只需要对方确认就可以了。”</p>
+<p>女人点点头。</p>
+<p>许临正准备提交申请，她忽然问：</p>
+<p>“那个……现在是不是会通知父母？”</p>
+<p>“是的。”</p>
+<p>“能不能不通知？”</p>
+<p>许临抬起头。</p>
+<p>“为什么？”</p>
+<p>女人低着头。</p>
+<p>“我已经五年没有和我爸联系了。”</p>
+<p>“按照规定，直系亲属原则上都需要收到通知。”</p>
+<p>“可是我不想让他知道我的事情。”</p>
+<p>许临打开系统。</p>
+<p>亲属名单里有两个人。</p>
+<p>母亲，已故。</p>
+<p>父亲，在世。</p>
+<p>“您父亲的通知联系方式已经自动关联了。”</p>
+<p>女人有些着急。</p>
+<p>“能不能删掉？”</p>
+<p>“抱歉，系统不允许手动删除。”</p>
+<p>“可他以前经常打我。”</p>
+<p>许临停住了。</p>
+<p>女人低声解释：</p>
+<p>“我十七岁那年离开家。他知道我在哪儿，就会过来找我。”</p>
+<p>“我现在过得挺好的，也有喜欢的人。”</p>
+<p>“我只是想正常谈个恋爱。”</p>
+<p>“为什么一定要让他知道？”</p>
+<p>许临不知道该怎么回答。</p>
+<p>他找来主管。</p>
+<p>主管查看了她的资料，又问了几个问题。</p>
+<p>“您有法院签发的人身安全保护令吗？”</p>
+<p>“没有。”</p>
+<p>“有相关的司法认定材料吗？”</p>
+<p>“没有。”</p>
+<p>主管叹了口气。</p>
+<p>“那我们没办法认定您符合通知豁免条件。”</p>
+<p>“可是他说不定会来找我。”</p>
+<p>“我们理解您的顾虑。”</p>
+<p>主管把材料推回去。</p>
+<p>“但我们必须依法办事。”</p>
+<p>女人沉默了。</p>
+<p>她看着桌上的申请表。</p>
+<p>过了很久，她问：</p>
+<p>“那如果我不申请呢？”</p>
+<p>许临说：</p>
+<p>“持续维持未经许可的情感，可能受到行政处罚。”</p>
+<p>“那如果我申请呢？”</p>
+<p>“系统就会通知您父亲。”</p>
+<p>女人没有再说话。</p>
+<p>她把材料收回文件袋，离开了。</p>
+<p>许临望着她的背影，忽然想起听证会上那句口号。</p>
+<p>“知情不等于干涉。”</p>
+<p>他第一次发现，这句话对于某些人而言，可能并没有那么令人安心。</p>
+<p>当天下班后，他向主管提出建议。</p>
+<p>“我们是不是应该增加一些特殊情况？”</p>
+<p>主管点点头。</p>
+<p>“已经有人反映了。”</p>
+<p>“那会修改吗？”</p>
+<p>“应该会。”</p>
+<p>“什么时候？”</p>
+<p>“不清楚。”</p>
+<p>主管关掉电脑。</p>
+<p>“任何制度都不可能照顾到每一种情况，许临。”</p>
+<p>“我们只能慢慢完善。”</p>
+<p>许临没有反驳。</p>
+<p>因为他也不知道还有什么更好的办法。</p>
+<p>三</p>
+<p>十一月，林澈的父亲邀请许临来家里吃饭。</p>
+<p>这不是许临第一次见林澈的父母。</p>
+<p>两位老人对他的印象一直不错。</p>
+<p>父亲是退休教师，平时喜欢读书，母亲则性格温和，偶尔会问问他们的生活情况。</p>
+<p>吃饭的时候，话题不可避免地转到了情感许可证。</p>
+<p>“你们前段时间补办的那个证，现在应该已经通知家里了吧？”</p>
+<p>林澈的父亲问。</p>
+<p>“是啊。”许临回答。</p>
+<p>“我手机里也收到了。”</p>
+<p>父亲笑了笑。</p>
+<p>“说实话，刚收到的时候还挺奇怪的。”</p>
+<p>林澈问：</p>
+<p>“怎么了？”</p>
+<p>“以前孩子谈恋爱，最多回家说一声。现在倒好，国家直接给我发通知。”</p>
+<p>母亲也笑了。</p>
+<p>“挺方便的，至少不用担心你们瞒着我们。”</p>
+<p>林澈低头喝汤。</p>
+<p>“我本来也没打算瞒。”</p>
+<p>“知道，知道。”</p>
+<p>父亲摆摆手。</p>
+<p>“我们也不是要干涉你们。”</p>
+<p>他转向许临。</p>
+<p>“不过，小许啊，你们以后打算怎么办？”</p>
+<p>“什么怎么办？”</p>
+<p>“比如结婚、工作、买房子这些事情。”</p>
+<p>许临想了想。</p>
+<p>“我们现在还年轻，准备先把工作稳定下来。”</p>
+<p>父亲点点头。</p>
+<p>“这样比较好。”</p>
+<p>“现在年轻人谈恋爱容易冲动，有时候确实需要长辈提醒一下。”</p>
+<p>许临表示赞同。</p>
+<p>林澈却突然问：</p>
+<p>“爸，如果你们不同意我和许临在一起呢？”</p>
+<p>父亲愣了愣。</p>
+<p>“怎么突然问这个？”</p>
+<p>“就是假设。”</p>
+<p>“那我们肯定会劝你再考虑考虑。”</p>
+<p>“如果我还是喜欢他呢？”</p>
+<p>“那是你的事。”</p>
+<p>“如果你觉得我们在一起不好呢？”</p>
+<p>父亲放下筷子。</p>
+<p>“那我当然希望你听我的。”</p>
+<p>“可是最后呢？”</p>
+<p>父亲沉默了一会儿。</p>
+<p>“最后当然还是你自己决定。”</p>
+<p>林澈点点头。</p>
+<p>“那就好。”</p>
+<p>许临看着她。</p>
+<p>他知道林澈为什么问这些。</p>
+<p>但他觉得，她似乎有些过于担心了。</p>
+<p>毕竟，法律没有赋予父母决定权。</p>
+<p>而林澈的父亲显然也不是一个专横的人。</p>
+<p>饭后，许临陪林澈下楼。</p>
+<p>十一月的夜风有些冷。</p>
+<p>林澈忽然问：</p>
+<p>“你觉得我爸怎么样？”</p>
+<p>“挺好的。”</p>
+<p>“如果他反对我们在一起呢？”</p>
+<p>“我们可以好好解释。”</p>
+<p>“如果解释了也没用呢？”</p>
+<p>许临停下脚步。</p>
+<p>“那也没关系。他又不能替我们决定。”</p>
+<p>林澈看了他一眼。</p>
+<p>“你一直这么说。”</p>
+<p>“因为这是事实。”</p>
+<p>“现在是。”</p>
+<p>许临笑了。</p>
+<p>“你总不能因为一件还没发生的事情，就每天担心吧？”</p>
+<p>林澈没有回答。</p>
+<p>她只是把手放进口袋里，慢慢往前走。</p>
+<p>过了一会儿，她轻声说：</p>
+<p>“许临。”</p>
+<p>“嗯？”</p>
+<p>“你有没有想过，为什么最初的许可证需要对方同意？”</p>
+<p>“为了保护对方的意愿。”</p>
+<p>“那为什么现在父母也有知情权？”</p>
+<p>“因为感情可能影响家庭。”</p>
+<p>“如果以后有人说，既然感情会影响家庭，那父母就不应该只有知情权呢？”</p>
+<p>许临没有回答。</p>
+<p>林澈继续说：</p>
+<p>“如果父母有权知道，那他们为什么不能有权反对？”</p>
+<p>“如果他们有权反对，为什么不能要求我们停止？”</p>
+<p>“如果他们可以要求我们停止，那最初说好的两个人决定，又算什么？”</p>
+<p>许临皱了皱眉。</p>
+<p>“你想得太远了。”</p>
+<p>“也许吧。”</p>
+<p>他们没有再谈这件事。</p>
+<p>但许临发现，林澈那天晚上一直不太开心。</p>
+<p>四</p>
+<p>第二年的二月，发生了一起震动全国的案件。</p>
+<p>一名二十四岁的女性在持续受到伴侣经济控制后，试图结束关系，却遭到了威胁。</p>
+<p>她最终在家人的帮助下脱离了那段关系。</p>
+<p>事情原本可以作为一起经济胁迫案件处理。</p>
+<p>但媒体在报道中发现了一个细节。</p>
+<p>这名女性的母亲，早在数月前收到情感许可通知时，就曾向管理部门提交过风险提示。</p>
+<p>母亲在信中写道：</p>
+<p>“我不是反对女儿恋爱，但这个男人多次借钱，工作情况不明。我担心她受到欺骗，希望有关部门重新审核。”</p>
+<p>管理部门回复：</p>
+<p>“根据现行法律，亲属意见不构成否决情感许可的法定依据。”</p>
+<p>而女孩后来确实受到了伤害。</p>
+<p>这封信被公开后，舆论迅速发酵。</p>
+<p>“母亲早就发现问题，为什么不听？”</p>
+<p>“难道非要出了事才算事？”</p>
+<p>“所谓知情权有什么意义？知道了也阻止不了！”</p>
+<p>一位电视评论员在节目里说：</p>
+<p>“过去我们以为，只要给予家庭知情权，就能够保护更多的人。”</p>
+<p>“但是今天的案件证明，仅仅知道是不够的。”</p>
+<p>“真正的尊重，应当意味着有关意见能够产生实际效果。”</p>
+<p>节目现场响起掌声。</p>
+<p>评论员继续说：</p>
+<p>“如果一位母亲明确知道女儿正在受到危险人物的控制，为什么法律不允许她阻止这段关系获得许可？”</p>
+<p>许临坐在电视机前。</p>
+<p>他没有鼓掌。</p>
+<p>但他能够理解这番话。</p>
+<p>因为那个女孩确实受到了伤害。</p>
+<p>如果母亲的意见当时被采纳，也许事情会有所不同。</p>
+<p>可林澈突然关掉了电视。</p>
+<p>“怎么了？”许临问。</p>
+<p>“你没发现他们在偷换问题吗？”</p>
+<p>“什么问题？”</p>
+<p>“这个男人做错的是借着感情控制、威胁别人。”</p>
+<p>“那就应该惩罚控制和威胁。”</p>
+<p>“为什么最后变成了母亲应该有权决定女儿能不能喜欢他？”</p>
+<p>许临想了想。</p>
+<p>“但如果提前阻止那段关系，也许就不会发生后面的事情。”</p>
+<p>林澈反问：</p>
+<p>“如果有个人因为嫉妒而伤害别人，是不是所有会嫉妒的人都应该先申请许可证？”</p>
+<p>“这不一样。”</p>
+<p>“哪里不一样？”</p>
+<p>许临沉默了。</p>
+<p>林澈继续说：</p>
+<p>“如果一个人利用感情伤害别人，我们就惩罚他的伤害行为。”</p>
+<p>“但他们现在想做的，是让一个没有实施伤害的成年人，先证明自己的喜欢不会造成伤害。”</p>
+<p>许临坐在沙发上。</p>
+<p>过了一会儿，他说：</p>
+<p>“可法律总需要预防风险。”</p>
+<p>“那预防到什么程度？”</p>
+<p>“……”</p>
+<p>“为了防止有人做错事，是不是所有人都应该先被当成可能做错事的人？”</p>
+<p>许临没有回答。</p>
+<p>他第一次感到，自己理解的制度与林澈理解的自由之间，似乎存在着一条无法轻易跨越的裂缝。</p>
+<p>一个星期后，新的修订草案正式公布。</p>
+<p>草案提出：</p>
+<p>在情感许可申请过程中，直系亲属有权提交正式异议。</p>
+<p>异议成立时，管理部门可以暂缓批准相关申请。</p>
+<p>许临读完草案，松了一口气。</p>
+<p>“只是暂缓，又不是禁止。”</p>
+<p>林澈却问：</p>
+<p>“谁来决定异议是否成立？”</p>
+<p>许临翻到下一页。</p>
+<p>上面写着：</p>
+<p>「具体认定标准，由情感关系管理委员会另行制定。」</p>
+<p>他没有说话。</p>
+<p>五</p>
+<p>新修订案通过后，许临的工作明显繁忙起来。</p>
+<p>过去只需要几分钟就能完成的申请，现在往往要经过多轮审核。</p>
+<p>最初，亲属异议只是让审批暂缓十五天。</p>
+<p>委员会会组织沟通，试图消除分歧。</p>
+<p>但很快，又出现了新的问题。</p>
+<p>有人在十五天后仍然坚持反对。</p>
+<p>有人拒绝参加调解。</p>
+<p>还有人认为，既然法律承认亲属可能受到影响，就不应该在亲属反对尚未解决时强行批准申请。</p>
+<p>于是，管理委员会发布了一份解释文件。</p>
+<p>其中有一句话：</p>
+<p>「对于无法消除的重大亲属异议，审批机关应当充分考虑其持续性影响，原则上不予批准。」</p>
+<p>最初，这只是行政指导意见。</p>
+<p>但基层工作人员很快发现，只要存在正式异议，不批准最容易避免责任。</p>
+<p>批准了，如果以后发生纠纷，审批员需要解释为什么无视亲属的警告。</p>
+<p>不批准，通常不会有人追究。</p>
+<p>一个月后，全国各地的情感许可驳回率开始上升。</p>
+<p>许临也渐渐习惯了新的工作流程。</p>
+<p>他会在审批之前查看亲属意见。</p>
+<p>如果显示「存在异议」，便要求申请人补充材料。</p>
+<p>如果无法消除异议，就驳回申请。</p>
+<p>有一天，一对年轻情侣来到他的窗口。</p>
+<p>男人二十七岁，女人二十五岁。</p>
+<p>两个人已经相恋三年。</p>
+<p>他们的情感许可证即将到期，需要完成续期审核。</p>
+<p>但女人的母亲提交了反对意见。</p>
+<p>理由是：</p>
+<p>“男方目前没有稳定工作，不适合继续发展亲密关系。”</p>
+<p>许临看了看材料。</p>
+<p>男方正在创业。</p>
+<p>收入确实不稳定。</p>
+<p>但两个人都表示，希望继续维持关系。</p>
+<p>“你们可以先回去和家人沟通一下。”许临说。</p>
+<p>女人问：</p>
+<p>“如果我母亲一直不同意呢？”</p>
+<p>许临犹豫了一下。</p>
+<p>“那按照目前的规定，可能没办法通过。”</p>
+<p>“可是我已经二十五岁了。”</p>
+<p>“我知道。”</p>
+<p>“我喜欢他。”</p>
+<p>“我理解。”</p>
+<p>“他也喜欢我。”</p>
+<p>“嗯。”</p>
+<p>“我们在一起三年了。”</p>
+<p>许临低下头。</p>
+<p>“但您的母亲提出了正式异议。”</p>
+<p>女人忽然笑了。</p>
+<p>那不是开心的笑。</p>
+<p>“所以，我妈不喜欢他，我就不能喜欢他了？”</p>
+<p>许临没有回答。</p>
+<p>女人又问：</p>
+<p>“请问，我什么时候变成了我母亲的附属品？”</p>
+<p>这句话让办公室安静下来。</p>
+<p>许临最终只能把材料退还给他们。</p>
+<p>“对不起。”</p>
+<p>女人没有接受道歉。</p>
+<p>她只是牵起男朋友的手，离开了大厅。</p>
+<p>许临看着两人的背影。</p>
+<p>他第一次觉得，自己或许正在做一件不太正确的事情。</p>
+<p>但他很快又想：</p>
+<p>法律总需要不断完善。</p>
+<p>这只是制度运行初期的问题。</p>
+<p>以后应该会好的。</p>
+<p>六</p>
+<p>四月，新的《公民情感保护法》修正案获得通过。</p>
+<p>立法机关将此前的行政指导正式写入法律。</p>
+<p>修正案规定：</p>
+<p>直系亲属对持续性情感关系提出有效反对的，该情感许可不得获得批准。</p>
+<p>政府对此作出解释：</p>
+<p>“该项修订旨在进一步完善家庭权益保障体系，防止情感关系对家庭成员造成不可逆转的损害。”</p>
+<p>媒体称之为：</p>
+<p>“从知情权到实质参与权的历史性进步。”</p>
+<p>立法机关同时强调，这项制度不是要否定成年人的自主选择，而是要确保家庭成员的合理意见受到充分尊重。</p>
+<p>全国许多人对此表示欢迎。</p>
+<p>特别是一些曾经担心子女受到伤害的父母。</p>
+<p>“终于不是光通知一下了。”</p>
+<p>“家长总算有点发言权。”</p>
+<p>“又不是不让谈恋爱，只是让家里也把把关。”</p>
+<p>许临没有参加这次庆祝。</p>
+<p>因为新法实施的第一天，他就收到了自己的许可证重新审核通知。</p>
+<p>按照规定，所有已经登记的持续性情感关系，都必须在六十日内完成亲属意见确认。</p>
+<p>他和林澈也不例外。</p>
+<p>许临的父母很快完成了确认。</p>
+<p>没有异议。</p>
+<p>林澈的母亲也表示赞成。</p>
+<p>只剩下她的父亲。</p>
+<p>许临本以为不会有什么问题。</p>
+<p>但三天过去，系统仍然显示：</p>
+<p>「等待亲属确认。」</p>
+<p>林澈打电话询问。</p>
+<p>父亲说：</p>
+<p>“我想再考虑考虑。”</p>
+<p>“考虑什么？”</p>
+<p>“许临这个人，我觉得不错。”</p>
+<p>“那为什么不确认？”</p>
+<p>“他现在工作还算稳定，但是你们以后怎么安排，我还是不太放心。”</p>
+<p>“爸，我们暂时没有结婚的打算。”</p>
+<p>“我知道。”</p>
+<p>“那你在担心什么？”</p>
+<p>父亲沉默了一会儿。</p>
+<p>“我就是觉得，你们还年轻。”</p>
+<p>林澈握着手机。</p>
+<p>“可是我们已经在一起快两年了。”</p>
+<p>“快两年也不算长。”</p>
+<p>“爸。”</p>
+<p>“怎么了？”</p>
+<p>“你是不是不想让我和许临在一起？”</p>
+<p>“不是。”</p>
+<p>父亲叹了口气。</p>
+<p>“我只是希望你再考虑一下。”</p>
+<p>林澈望着窗外。</p>
+<p>她突然想起几个月前的那顿晚饭。</p>
+<p>那时候父亲亲口说过，最后还是由她自己决定。</p>
+<p>于是，她问：</p>
+<p>“爸，如果我不听你的呢？”</p>
+<p>电话那头安静了几秒钟。</p>
+<p>父亲说：</p>
+<p>“那你就别怪爸爸不签字。”</p>
+<p>林澈没有再说话。</p>
+<p>挂断电话后，她坐在沙发上，久久没有动。</p>
+<p>许临走过去。</p>
+<p>“怎么了？”</p>
+<p>“我爸不肯确认。”</p>
+<p>“为什么？”</p>
+<p>“他说希望我再考虑考虑。”</p>
+<p>“那就再和他聊聊吧。”</p>
+<p>林澈抬头看着他。</p>
+<p>“许临。”</p>
+<p>“嗯？”</p>
+<p>“你真的不觉得这件事很荒唐吗？”</p>
+<p>“你爸也是为你好。”</p>
+<p>“我知道他是为我好。”</p>
+<p>她的声音忽然大了起来。</p>
+<p>“可为什么他为我好，就意味着我必须听他的？”</p>
+<p>许临愣住了。</p>
+<p>“我不是那个意思。”</p>
+<p>“那你是什么意思？”</p>
+<p>“我们可以慢慢沟通。”</p>
+<p>“沟通到他满意为止？”</p>
+<p>许临沉默了。</p>
+<p>林澈眼眶有些发红。</p>
+<p>“我们没有做错任何事情。”</p>
+<p>“我们没有伤害任何人。”</p>
+<p>“我喜欢你，你也喜欢我。”</p>
+<p>“为什么现在还要向我爸解释，我们到底有没有资格继续相爱？”</p>
+<p>许临想要安慰她。</p>
+<p>但他发现自己无法回答这个问题。</p>
+<p>过了很久，他说：</p>
+<p>“也许只是暂时的。”</p>
+<p>林澈看着他。</p>
+<p>“你总说是暂时的。”</p>
+<p>她把手机放在桌上。</p>
+<p>“第一次修改的时候，你说只是通知。”</p>
+<p>“后来可以提出异议，你说只是暂缓。”</p>
+<p>“现在他们可以直接否决，你还是说只是暂时的。”</p>
+<p>许临低下头。</p>
+<p>林澈没有继续争吵。</p>
+<p>她只是轻声问了一句：</p>
+<p>“许临，如果有一天，全世界的人都有权反对我们在一起，你是不是也会觉得，只要大家都是为了我们好，就没有问题？”</p>
+<p>“不会发展到那一步的。”</p>
+<p>许临说。</p>
+<p>他说得很肯定。</p>
+<p>因为他实在无法想象，为什么两个成年人之间的感情，需要征求全世界的意见。</p>
+<p>那太荒唐了。</p>
+<p>任何正常的社会都不可能接受。</p>
+<p>七</p>
+<p>最终，林澈的父亲还是签了字。</p>
+<p>那是他们反复沟通后的第十九天。</p>
+<p>父亲没有要求两人分手。</p>
+<p>他只是希望他们答应，未来一年不要考虑结婚，并且在作出重大的生活决定之前先和家里商量。</p>
+<p>许临觉得这些要求并不过分。</p>
+<p>林澈却始终不太高兴。</p>
+<p>“你爸最后还是同意了。”</p>
+<p>许临说。</p>
+<p>“嗯。”</p>
+<p>“那事情不是解决了吗？”</p>
+<p>林澈看着刚刚收到的系统通知。</p>
+<p>「经核验，双方直系亲属均未提出有效异议。情感许可证续期审核通过。」</p>
+<p>她突然问：</p>
+<p>“如果他没有同意呢？”</p>
+<p>许临没有回答。</p>
+<p>“如果我坚持不答应他的条件呢？”</p>
+<p>“……”</p>
+<p>“是不是就意味着，我不再有资格喜欢你？”</p>
+<p>许临叹了口气。</p>
+<p>“林澈，至少现在我们已经通过了。”</p>
+<p>“是啊。”</p>
+<p>她关掉手机。</p>
+<p>“我们通过了。”</p>
+<p>那天晚上，许临准备出门买东西。</p>
+<p>路过书桌时，他想起了抽屉里的那枚纪念徽章。</p>
+<p>那是《公民情感保护法》第一次颁布时，管理处发给每个工作人员的礼物。</p>
+<p>他把徽章拿出来。</p>
+<p>金属表面已经有些暗淡。</p>
+<p>上面依然刻着那句话：</p>
+<p>“两个人的事，由两个人决定。”</p>
+<p>许临看了很久。</p>
+<p>然后把它放回了抽屉。</p>
+<p>他想，或许下一次修订时，宣传部门应该考虑换一句口号。</p>
+<p>毕竟，现在的法律已经不完全是这个意思了。</p>
+<p>八</p>
+<p>五月初，国家情感关系管理委员会召开例行新闻发布会。</p>
+<p>发言人宣布，新修订的《公民情感保护法》运行良好。</p>
+<p>全国已有数百万份情感许可证完成亲属意见审核。</p>
+<p>绝大多数申请顺利通过。</p>
+<p>大量家庭纠纷得到了提前化解。</p>
+<p>记者问：</p>
+<p>“是否存在亲属滥用否决权的现象？”</p>
+<p>发言人回答：</p>
+<p>“任何权利都存在被滥用的可能。但我们相信，家庭成员通常是最关心当事人幸福的人。”</p>
+<p>另一位记者问：</p>
+<p>“如果申请人认为亲属的反对不合理呢？”</p>
+<p>“可以依法提出复议。”</p>
+<p>“如果复议也不能通过？”</p>
+<p>“那么我们建议申请人充分理解亲属的合理关切。”</p>
+<p>发布会结束时，主持人总结：</p>
+<p>“情感保护制度正在逐步实现从个人自主向多方协商的完善。”</p>
+<p>屏幕上出现新的宣传标语。</p>
+<p>“你的幸福，值得更多人共同守护。”</p>
+<p>几天后，许临所在的管理处收到一份内部文件。</p>
+<p>文件要求各地总结亲属参与审批的成功经验，为下一阶段改革提供参考。</p>
+<p>其中一项调查题目引起了他的注意：</p>
+<p>「除直系亲属外，是否还存在其他可能受到情感关系影响的主体？」</p>
+<p>下方列出了几个选项。</p>
+<p>配偶。</p>
+<p>其他共同生活者。</p>
+<p>经济利益相关人。</p>
+<p>工作单位。</p>
+<p>学校。</p>
+<p>社区。</p>
+<p>许临盯着屏幕。</p>
+<p>他原本想勾选「暂不需要扩大」。</p>
+<p>但想到此前几起经济纠纷案件，又觉得让其他直接受到影响的人发表意见，或许也有一定道理。</p>
+<p>毕竟，情感关系有时候确实会影响更多人。</p>
+<p>他最终选择：</p>
+<p>「建议进一步研究。」</p>
+<p>提交成功后，系统显示：</p>
+<p>「感谢您为完善公民情感权益保障制度提供宝贵意见。」</p>
+<p>许临关掉电脑。</p>
+<p>窗外阳光明媚。</p>
+<p>城市里的一切都和往常一样。</p>
+<p>有人走进花店买花。</p>
+<p>有人在地铁站拥抱。</p>
+<p>有人在公园里向喜欢的人告白。</p>
+<p>看上去，没有任何事情发生改变。</p>
+<p>只是从这个春天开始，人们渐渐习惯了在决定是否继续相爱之前，先询问第三个人的意见。</p>
+<p>而很多人甚至没有意识到：</p>
+<p>最初，他们只是想保护一个人拒绝爱情的权利。</p>
+<p>现在，他们已经开始保护另一个人否决爱情的权利。</p>
+<p>至于那个真正处于爱情之中的人，究竟应该拥有多少权利，已经越来越少有人讨论了。</p>
+<p>第二章《第三个人》· 完</p>
+<nav class="chapter-links" aria-label="作品章节"><a href="/literature/permit/01/" title="第一章　两个人" rel="prev">上一章</a><a href="/literature/permit/" title="情感许可证">目录</a><a href="/literature/permit/03/" title="第三章　我们" rel="next">下一章</a></nav></div><footer><div class="meta"></div></footer></article></div><div class="wrap" id="comments"></div></div><div id="sidebar"><div class="inner"><div class="panels"><div class="inner"><div class="contents panel pjax" data-title="文章目录"></div><div class="related panel pjax" data-title="系列文章"></div><div class="overview panel" data-title="站点概览"><div class="author" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><img class="image" loading="lazy" decoding="async" itemprop="image" alt="美緒" src="/assets/ether/characters/mio/avatar/mio-avatar.webp"><p class="name" itemprop="name">夏樹ナツキ</p><div class="description" itemprop="description">文字，留在世界的空白处。</div></div><nav class="state"><div class="item posts"><a href="/archives/"><span class="count">3</span><span class="name">文章</span></a></div></nav><div class="social"><a target="_blank" rel="noopener" href="https://github.com/mousquetaire123" class="item github" title="https://github.com/mousquetaire123" aria-label="GitHub"><i class="ic i-github"></i></a></div><div class="menu"><li class="item"><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a></li><li class="item"><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a></li><li class="item"><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a></li><li class="item"><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></li></div></div></div></div><ul id="quick"><li class="prev pjax"></li><li class="up"><i class="ic i-arrow-up"></i></li><li class="down"><i class="ic i-arrow-down"></i></li><li class="next pjax"></li><li class="percent"></li></ul></div></div><div class="dimmer"></div></div><div id="player"></div></main><footer id="footer"><div class="inner"><div class="widgets"></div><div class="status"><div class="copyright">© 2022 -<span itemprop="copyrightYear">2026</span><span class="with-love"><i class="ic i-star"></i></span><span class="author" itemprop="copyrightHolder">夏樹ナツキ @ ÉTHER · 以太</span></div><div class="count"><span class="post-meta-item-icon"><i class="ic i-chart-area"></i></span><span title="站点总字数">5k 字</span><span class="post-meta-divider"> | </span><span class="post-meta-item-icon"><i class="ic i-coffee"></i></span><span title="站点阅读时长">5 分钟</span></div><div class="powered-by">基于 <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a> &amp; Theme.<a target="_blank" rel="noopener" href="https://github.com/theme-shoka-x/hexo-theme-shokaX/">ShokaX</a></div></div></div></footer></div><script data-config="" type="text/javascript">var LOCAL = {
+    ispost: false,
+    path: `literature/permit/02/`,
+    favicon: {
+        show: `（●´3｀●）やれやれだぜ`,
+        hide: `(´Д｀)大変だ！`
+    },
+    search: {
+        placeholder: "文章搜索",
+        empty: "关于 「 ${query} 」，什么也没搜到",
+        stats: "${time} ms 内找到 ${hits} 条结果"
+    },
+    nocopy: "false",
+    copyright: `复制成功，转载请遵守 <i class="ic i-creative-commons"></i> 协议。`,
+    copy_tex: false,
+    katex: false,
+    mermaid: false,
+    audio: undefined,
+    nocopy: false,
+    outime: true,
+    template: `<div class="note warning"><p><span class="label warning">文章时效性提示</span><br>这是一篇发布于 {{publish}} 天前，最后一次更新在 {{updated}} 天前的文章，部分信息可能已经发生改变，请注意甄别。</p></div>`,
+    quiz: {
+        choice: `单选题`,
+        multiple: `多选题`,
+        true_false: `判断题`,
+        essay: `问答题`,
+        gap_fill: `填空题`,
+        mistake: `错题备注`
+    }
+};
+</script><script src="/js/siteInit.js?v=0.5.4" type="module" fetchpriority="high" defer=""></script><script defer="" src="/ether/site.js"></script>
+        <div id="ether-mascot" class="ether-mascot" hidden="" data-default="off">
+          <button class="mascot-trigger" type="button" aria-label="和美緒互动" aria-expanded="false" aria-controls="ether-mascot-panel">
+            <img alt="" decoding="async" data-src="/assets/ether/characters/mio/portraits/mio-mascot.webp">
+          </button>
+          <section id="ether-mascot-panel" class="mascot-panel" aria-label="美緒的阅读助手" hidden="">
+            <div class="mascot-heading">
+              <a class="mascot-profile" href="/about/mio/">美緒</a>
+              <button class="mascot-close" type="button" aria-label="收起对话框">×</button>
+            </div>
+            <p class="mascot-line">今天想读点什么？</p>
+            <div class="mascot-actions">
+              <button class="mascot-search" type="button">搜索文章</button>
+              <a class="mascot-literature" href="/literature/">文学书架</a>
+              <button class="mascot-top" type="button">回到顶部</button>
+            </div>
+          </section>
+        </div><dialog class="ether-drawer" id="ether-menu" aria-labelledby="ether-menu-title"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="ether-menu-title">主导航</h2><nav><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></nav></dialog><dialog class="ether-search" id="ether-search-dialog" aria-labelledby="search-title" data-index="/ether/articles.json"><form method="dialog"><button aria-label="关闭搜索">×</button></form><h2 id="search-title">搜索文章</h2><input type="search" aria-label="标题或正文" placeholder="输入文章标题或正文" autofocus=""><p role="status"></p><ul></ul></dialog></body></html>

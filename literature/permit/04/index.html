@@ -1,0 +1,915 @@
+<!DOCTYPE html><html lang="zh-CN"><head><script>window.etherTheme = (function createEtherTheme() {
+  const modeKey = 'ether-theme-mode';
+  const positionKey = 'ether-solar-position';
+  const modes = ['light', 'dark', 'system', 'solar'];
+  const scheme = matchMedia('(prefers-color-scheme:dark)');
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function write(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {}
+  }
+  function storedPosition() {
+    try {
+      const value = JSON.parse(read(positionKey));
+      const coords = value?.coords;
+      if (Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+        Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180 && Number.isFinite(value.updatedAt)) return value;
+    } catch {}
+    return null;
+  }
+  // NOAA fractional-year equations. Compare solar elevation to the standard
+  // sunrise/sunset threshold, using UTC and geographic longitude directly.
+  function afterSunset(now, [latitude, longitude]) {
+    const year = now.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const day = Math.floor((now.getTime() - start) / 86400000);
+    const days = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    const g = 2 * Math.PI / days * (day + minutes / 1440 - .5);
+    const {sin, cos} = Math;
+    const equation = 229.18 * (.000075 + .001868 * cos(g) - .032077 * sin(g)
+      - .014615 * cos(2 * g) - .040849 * sin(2 * g));
+    const declination = .006918 - .399912 * cos(g) + .070257 * sin(g)
+      - .006758 * cos(2 * g) + .000907 * sin(2 * g)
+      - .002697 * cos(3 * g) + .00148 * sin(3 * g);
+    const rad = Math.PI / 180;
+    const hourAngle = ((minutes + equation + 4 * longitude) / 4 - 180) * rad;
+    const lat = latitude * rad;
+    const sinAltitude = sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle);
+    return sinAltitude < sin(-.833 * rad);
+  }
+  const savedMode = read(modeKey);
+  const legacy = read('theme');
+  let mode = modes.includes(savedMode) ? savedMode : (legacy === 'dark' || legacy === 'light' ? legacy : 'system');
+  let position = storedPosition();
+  return {
+    get mode() { return mode; },
+    get hasPosition() { return position !== null; },
+    get needsPositionRefresh() { return !position || Date.now() - position.updatedAt > 30 * 60 * 1000; },
+    setMode(value) {
+      if (!modes.includes(value)) return;
+      mode = value;
+      write(modeKey, mode);
+    },
+    setPosition(coords) {
+      position = coords ? {
+        coords: [coords.latitude, coords.longitude].map(value => Math.round(value * 10) / 10),
+        updatedAt: Date.now()
+      } : null;
+      write(positionKey, position && JSON.stringify(position));
+    },
+    apply(now = new Date()) {
+      const dark = mode === 'dark' || (mode !== 'light' &&
+        (mode === 'solar' && position ? afterSunset(now, position.coords) : scheme.matches));
+      if (dark) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      // Keep the upstream theme's early initializer in sync with the effective color.
+      const effective = dark ? 'dark' : 'light';
+      if (read(modeKey) !== mode) write(modeKey, mode);
+      if (read('theme') !== effective) write('theme', effective);
+      return dark;
+    }
+  };
+})(); window.etherTheme.apply();</script><script>(function selectHero(pools) {
+    function draw(entries) {
+      let roll = Math.random() * entries.reduce((sum, entry) => sum + entry.weight, 0);
+      return entries.find(entry => (roll -= entry.weight) < 0) || entries[entries.length - 1];
+    }
+    const day = draw(draw(pools.day).items), night = draw(draw(pools.night).items);
+    const dark = window.etherTheme.apply();
+    if (pools.intro === 'home') {
+      const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      let firstVisit = false;
+      try {
+        const key = 'ether-awakening-v1';
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, 'seen');
+          firstVisit = true;
+        }
+      } catch {}
+      if (reloaded || firstVisit) {
+        document.documentElement.dataset.etherIntro = 'full';
+        addEventListener('pageshow', event => {
+          if (event.persisted) delete document.documentElement.dataset.etherIntro;
+        });
+      }
+    } else if (pools.intro === 'short') {
+      document.documentElement.dataset.etherIntro = 'short';
+    }
+    window.etherHero = (isDark = dark) => {
+      if (matchMedia('(max-width:640px)').matches) {
+        return (isDark ? pools.phoneNight || night.mobile : pools.phoneDay || day.mobile);
+      }
+      return (isDark ? night : day).desktop;
+    };
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = window.etherHero();
+    document.head.append(link);
+  })({"day":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/light/mio-inner-hero-day.webp","mobile":"/assets/ether/mobile/mio-inner-hero-day-mobile.webp"}]}],"night":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/nuit/mio-inner-hero-night.webp","mobile":"/assets/ether/mobile/mio-inner-hero-night-mobile.webp"}]}],"phoneDay":null,"phoneNight":null,"intro":null})</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#222"><meta http-equiv="X-UA-COMPATIBLE" content="IE=edge,chrome=1"><meta name="renderer" content="webkit"><link rel="icon" type="image/ico" sizes="32x32" href="/assets/ether-icon.ico"><link rel="icon" type="image/svg+xml" href="/ether/brand/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/ether-touch.png"><link rel="alternate" href="/rss.xml" title="ÉTHER · 以太" type="application/rss+xml"><link rel="alternate" href="/atom.xml" title="ÉTHER · 以太" type="application/atom+xml"><link rel="alternate" type="application/json" title="ÉTHER · 以太" href="https://mousquetaire123.github.io/feed.json"><link rel="preconnect" href="https://s4.zstatic.net"><link rel="preconnect" href="https://at.alicdn.com"><link rel="modulepreload" href="/js/siteInit.js"><link rel="modulepreload" href="/js/nyx-player-YBKBM7JU.js"><link rel="modulepreload" href="/js/copy-tex-3WO4Z76C.js"><link rel="modulepreload" href="/js/post-UXDUNQN7.js"><link rel="modulepreload" href="/js/chunk-FPVJSUQ2.js"><link rel="modulepreload" href="/js/chunk-J3REPQYS.js"><link rel="stylesheet" href="/css/siteInit.css" media="none" onload="this.media='all'"><meta name="description" content="文字，留在世界的空白处。"><link rel="canonical" href="https://mousquetaire123.github.io/literature/permit/04/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第四章　多数人的幸福">
+<meta property="og:url" content="https://mousquetaire123.github.io/literature/permit/04/index.html">
+<meta property="og:site_name" content="ÉTHER · 以太">
+<meta property="og:description" content="《情感许可证》 第四章：多数人的幸福 公元2065年 · 春至冬 《公民情感保护法》第四次修订，第一条：为充分保障全体公民平等参与社会情感事务的权利，情感许可审批实行全民表决制度。任何符合条件的公民，均有权对公开受理的情感许可申请投出赞成票或反对票。在达到法定参与人数的前提下，赞成票超过有效票数半数的，视为获得社会许可。弃权不计入有效票。本制度坚持少数服从多数原则，充分体现全体公民的共同意志。 一">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T01:56:21.046Z">
+<meta property="article:modified_time" content="2026-12-01T01:56:21.045Z">
+<meta property="article:author" content="夏樹ナツキ">
+<meta name="twitter:card" content="summary"><link rel="stylesheet" href="/css/post.css?v=0.5.4"><!-- 临时处理--><title>第四章　多数人的幸福</title><meta name="generator" content="Hexo 8.1.2"><meta name="author" content="夏樹ナツキ"><link rel="stylesheet" href="/ether/theme.css"><link rel="stylesheet" href="/ether/icons.css"></head><body itemscope="" itemtype="http://schema.org/WebPage" class="literary"><a class="skip" href="#main">跳至正文</a><div id="loading" class="ether-loader" aria-hidden="true"><img width="52" height="52" alt="" src="/assets/ether/system/mio-loading.webp"><span>✧</span></div><div id="pagefind_mount"></div><div id="container"><header id="header" itemscope="" itemtype="http://schema.org/WPHeader"><div class="inner"><div id="brand"><div class="pjax"><h1 itemprop="name headline">情感许可证</h1></div></div><nav id="nav" class="ether-centered-search"><div class="inner"><button class="toggle" type="button" aria-label="主导航" aria-controls="ether-menu" aria-expanded="false"><div class="lines" aria-hidden="true"><span class="line"></span><span class="line"></span><span class="line"></span></div></button><ul class="menu"><li class="item title"><a href="/" rel="start"><img alt="" width="36" height="36" src="/ether/brand/icon.svg"><span>ÉTHER</span></a></li></ul><ul class="right" id="rightNav"><li class="item theme">
+      <button type="button" class="theme-trigger" aria-label="外观设置" aria-expanded="false" aria-controls="ether-theme-options">
+        <i class="ic i-sun" aria-hidden="true"></i>
+      </button>
+      <div id="ether-theme-options" class="theme-options" role="group" aria-label="外观设置" hidden="">
+        <button type="button" data-theme-choice="light">日间</button>
+        <button type="button" data-theme-choice="dark">夜间</button>
+        <button type="button" data-theme-choice="system">跟随系统</button>
+        <button type="button" data-theme-choice="solar">按日出日落</button>
+        <p class="theme-status" role="status"></p>
+        <div class="mascot-option"><button type="button" class="mascot-toggle" aria-controls="ether-mascot" aria-pressed="false">美緒阅读助手 <span aria-hidden="true">关</span></button></div>
+      </div></li><li class="item search"><button type="button" class="open-search" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="ether-search-dialog"><i class="ic i-search" aria-hidden="true"></i><span class="search-label">搜索文章</span></button></li></ul></div></nav></div><div class="pjax ether-route-cover" id="imgs"><noscript><img alt="" src="/assets/ether/characters/mio/light/mio-inner-hero-day.webp"></noscript><img loading="eager" decoding="async" fetchpriority="high" alt=""><script>document.currentScript.previousElementSibling.src = window.etherHero()</script></div></header><div id="waves"><svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs><g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0"></use><use xlink:href="#gentle-wave" x="48" y="3"></use><use xlink:href="#gentle-wave" x="48" y="5"></use><use xlink:href="#gentle-wave" x="48" y="7"></use></g></svg></div><main id="content"><div class="inner"><div class="pjax" id="main" tabindex="-1"><div class="page wrap"><article class="post block" itemscope="itemscope" itemtype="http://schema.org/Article" data-pagefind-body="data-pagefind-body" lang="zh-CN"><link itemprop="mainEntityOfPage" href="https://mousquetaire123.github.io/literature/permit/04/index.html"><span hidden="hidden" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><meta itemprop="image" content="/assets/ether/characters/mio/avatar/mio-avatar.webp"><meta itemprop="name" content="夏樹ナツキ"><meta itemprop="description" content="言葉は、世界の余白に。, 文字，留在世界的空白处。"></span><span hidden="hidden" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization"><meta itemprop="name" content="ÉTHER · 以太"></span><div class="body md" itemprop="articleBody"><p><a class="reading-link" href="/literature/">返回文学书架</a></p><p class="reading-byline">夏樹ナツキ</p><h2>第四章　多数人的幸福</h2><p>《情感许可证》</p>
+<p>第四章：多数人的幸福</p>
+<p>公元2065年 · 春至冬</p>
+<p>《公民情感保护法》第四次修订，第一条：为充分保障全体公民平等参与社会情感事务的权利，情感许可审批实行全民表决制度。任何符合条件的公民，均有权对公开受理的情感许可申请投出赞成票或反对票。在达到法定参与人数的前提下，赞成票超过有效票数半数的，视为获得社会许可。弃权不计入有效票。本制度坚持少数服从多数原则，充分体现全体公民的共同意志。</p>
+<p>一</p>
+<p>新法律施行的第一天，没有发生什么特别的事情。</p>
+<p>天空晴朗。</p>
+<p>公共交通正常运行。</p>
+<p>商场照常营业，学校按时上课。</p>
+<p>人们依然在清晨排队买早餐，在地铁上打瞌睡，在办公室里抱怨工作。</p>
+<p>唯一明显的变化，是每个人的手机里都增加了一个新的功能。</p>
+<p>「全民情感表决」。</p>
+<p>它被集成进了国家公民服务平台。</p>
+<p>不需要额外注册，也不需要下载新的软件。</p>
+<p>只要年满十八周岁，就能在每天的固定时段里，对全国公开受理的情感许可申请进行表决。</p>
+<p>大多数人并不排斥这个功能。</p>
+<p>毕竟，他们早已习惯了情感许可证。</p>
+<p>而新制度似乎还解决了不少过去的问题。</p>
+<p>例如，父母不再能够单独否决子女的情感申请。</p>
+<p>学校和单位也不再拥有特殊的审批地位。</p>
+<p>他们和其他公民一样，都只能投出自己的一票。</p>
+<p>新闻主持人将这一变化称为：</p>
+<p>“情感许可制度由关系人审查向全民民主监督的历史性转型。”</p>
+<p>一位法学教授在电视上解释：</p>
+<p>“过去，少数与当事人存在特定关系的人，可能掌握过大的决定权。”</p>
+<p>“现在，我们将这种权力平等地交给所有公民。”</p>
+<p>“这意味着，再也没有任何一个人能够凭借自己的身份，单独决定他人的情感是否合法。”</p>
+<p>许临坐在办公室里，看着新闻。</p>
+<p>他觉得这句话确实有一定道理。</p>
+<p>至少林澈的父亲不能再凭一句“我还需要考虑”，就让他们等待十九天。</p>
+<p>陈雨也不能再仅凭一份异议，让他们接受两个月的审查。</p>
+<p>现在，所有人都拥有相同的权利。</p>
+<p>每个人一票。</p>
+<p>没有例外。</p>
+<p>但他还是觉得有些不对劲。</p>
+<p>如果一个人不应该决定别人的感情，为什么很多人加在一起，就突然可以了？</p>
+<p>他没有把这个问题说出来。</p>
+<p>因为同事们正在讨论新系统。</p>
+<p>“这下工作量应该能少不少。”</p>
+<p>周明一边喝咖啡，一边翻阅通知。</p>
+<p>“以后不用咱们一个一个审社会关系人了。”</p>
+<p>许临点头。</p>
+<p>“嗯，表决结果直接进系统。”</p>
+<p>“挺好的。”</p>
+<p>周明笑了笑。</p>
+<p>“至少不用老挨骂。”</p>
+<p>两个人都笑了。</p>
+<p>上午九点，第一批全民情感许可申请正式进入公示程序。</p>
+<p>系统运行正常。</p>
+<p>没有发生故障。</p>
+<p>没有人抗议。</p>
+<p>整个上午，管理处甚至比以前更加安静。</p>
+<p>二</p>
+<p>新制度采用集中表决。</p>
+<p>每天上午九点，系统公布当日待审的申请。</p>
+<p>公民可以自由选择参与哪些申请的投票，也可以全部弃权。</p>
+<p>晚上八点，投票结束。</p>
+<p>所有达到法定参与人数的申请，将按照有效票的多数意见作出决定。</p>
+<p>为了减轻管理负担，系统还推出了几项辅助功能。</p>
+<p>「快速浏览」。</p>
+<p>「按情感类型筛选」。</p>
+<p>「根据公众关注度排序」。</p>
+<p>以及最受欢迎的：</p>
+<p>「批量表决」。</p>
+<p>只要勾选相应选项，用户就可以对多份申请连续投票。</p>
+<p>这项功能推出后，公民参与率显著提高。</p>
+<p>有人在午休时投票。</p>
+<p>有人一边吃饭一边投票。</p>
+<p>还有人在地铁上把它当成打发时间的消遣。</p>
+<p>社交平台上逐渐出现了各种相关话题。</p>
+<p>“今天你投票了吗？”</p>
+<p>“我今天批准了二十三对情侣。”</p>
+<p>“第417号申请是什么情况？有人知道吗？”</p>
+<p>“我觉得那两个人不太合适，投了反对。”</p>
+<p>“我觉得挺好，投了赞成。”</p>
+<p>偶尔也有人争论。</p>
+<p>但多数时候，这些讨论都很短暂。</p>
+<p>因为每个人都有自己的生活。</p>
+<p>没有人会为了素不相识的两个年轻人争吵一整天。</p>
+<p>许临发现，同事们也开始在午休时投票。</p>
+<p>周明最积极。</p>
+<p>他每天都要浏览系统推荐的申请。</p>
+<p>有时看见比较有趣的案例，还会拿给许临看。</p>
+<p>“你看这个。”</p>
+<p>他把手机递过来。</p>
+<p>屏幕上是一份情感许可申请。</p>
+<p>申请人是一名三十六岁的男性。</p>
+<p>情感对象是一名四十二岁的女性。</p>
+<p>双方均表示自愿。</p>
+<p>“六岁年龄差啊。”</p>
+<p>周明说。</p>
+<p>“怎么了？”</p>
+<p>“没什么，就是觉得挺有意思。”</p>
+<p>“有什么意思？”</p>
+<p>“你觉得他们合适吗？”</p>
+<p>许临看了一眼。</p>
+<p>“我又不认识他们。”</p>
+<p>“投个票嘛。”</p>
+<p>周明笑了。</p>
+<p>“你不用想那么多。”</p>
+<p>许临把手机还给他。</p>
+<p>“那你投什么？”</p>
+<p>“赞成。”</p>
+<p>“为什么？”</p>
+<p>“看着挺般配的。”</p>
+<p>许临没有再说话。</p>
+<p>过了一会儿，他问：</p>
+<p>“如果你觉得他们不般配呢？”</p>
+<p>“那就反对呗。”</p>
+<p>“可他们已经互相同意了。”</p>
+<p>周明愣了一下。</p>
+<p>然后笑着回答：</p>
+<p>“那又怎么样？”</p>
+<p>“法律不是让我们投票吗？”</p>
+<p>许临点了点头。</p>
+<p>这确实是法律规定的权利。</p>
+<p>他只是突然觉得，一件原本十分私人的事情，如今竟然变得像餐馆评分一样。</p>
+<p>喜欢，就给好评。</p>
+<p>不喜欢，就给差评。</p>
+<p>至于餐馆里的食物究竟合不合用餐者的口味，似乎已经不那么重要了。</p>
+<p>三</p>
+<p>林澈第一次参加全民表决，是在一个星期六。</p>
+<p>那天她休息。</p>
+<p>上午，她把公寓打扫了一遍，又把几本旧书重新整理好。</p>
+<p>中午，许临买了菜回来。</p>
+<p>两个人准备做番茄炖牛肉。</p>
+<p>林澈正在切洋葱，手机突然响了。</p>
+<p>「今日情感表决即将结束，请及时参与公民民主监督。」</p>
+<p>她擦了擦手。</p>
+<p>打开系统。</p>
+<p>首页上显示着一份申请。</p>
+<p>全民情感表决平台</p>
+<p>表决中</p>
+<p>持续性爱情关系许可申请</p>
+<p>申请人	男性，24岁<br>
+情感对象	女性，25岁<br>
+双方意愿	均表示同意<br>
+交往时间	2年4个月<br>
+申请事项	继续维持爱情关系</p>
+<p>系统提示：请依据个人判断及社会公共利益作出选择。模拟档案，不具备实际投票功能。</p>
+<p>赞成</p>
+<p>反对</p>
+<p>林澈看了一会儿。</p>
+<p>然后关掉了页面。</p>
+<p>许临从厨房里探出头。</p>
+<p>“怎么不投？”</p>
+<p>“不知道投什么。”</p>
+<p>“不是有资料吗？”</p>
+<p>“有啊。”</p>
+<p>“那怎么了？”</p>
+<p>林澈把手机放在桌上。</p>
+<p>“我不知道他们是谁。”</p>
+<p>“系统里不是写了吗？”</p>
+<p>“写了年龄、工作、交往时间。”</p>
+<p>“嗯。”</p>
+<p>“可我还是不认识他们。”</p>
+<p>许临笑了笑。</p>
+<p>“本来就是全民投票，怎么可能人人认识？”</p>
+<p>“所以才奇怪。”</p>
+<p>林澈走进厨房。</p>
+<p>“我甚至不知道他们长什么样，平时怎么相处，有没有共同爱好。”</p>
+<p>“我也不知道他们是否真的幸福。”</p>
+<p>“那我凭什么决定他们能不能继续相爱？”</p>
+<p>许临把切好的牛肉放进锅里。</p>
+<p>“你可以弃权。”</p>
+<p>“我知道。”</p>
+<p>林澈停顿了一下。</p>
+<p>“但如果我有权决定他们的感情，为什么我要先选择放弃这种权力？”</p>
+<p>许临没有听懂她的意思。</p>
+<p>林澈也没有继续解释。</p>
+<p>她只是把洋葱倒进锅里，轻轻搅拌。</p>
+<p>两个人很快讨论起了晚饭。</p>
+<p>许临觉得牛肉应该再炖半小时。</p>
+<p>林澈认为二十分钟就够了。</p>
+<p>他们因此争论了几句。</p>
+<p>最后决定听林澈的。</p>
+<p>理由很简单。</p>
+<p>因为今晚的牛肉是她负责做的。</p>
+<p>四</p>
+<p>六月，许临和林澈的许可证再次进入续期审核。</p>
+<p>按照新制度，已经批准的情感关系同样需要接受周期性全民表决。</p>
+<p>这是为了确保情感关系在不同社会环境下，仍然符合公共利益。</p>
+<p>他们的申请编号是：</p>
+<p>E-2065-06184。</p>
+<p>公示期为一天。</p>
+<p>林澈看到编号后，笑了一下。</p>
+<p>“终于轮到我们了。”</p>
+<p>许临没有笑。</p>
+<p>他打开系统。</p>
+<p>申请资料已经公开。</p>
+<p>姓名经过匿名化处理，但年龄、职业、关系类型和持续时间都可以查阅。</p>
+<p>许临问她：</p>
+<p>“紧张吗？”</p>
+<p>“一点点。”</p>
+<p>“应该没什么问题。”</p>
+<p>“为什么？”</p>
+<p>“我们双方都同意，家庭也没意见。”</p>
+<p>林澈看着他。</p>
+<p>“你怎么又说这个？”</p>
+<p>许临愣了愣。</p>
+<p>然后也笑了。</p>
+<p>“习惯了。”</p>
+<p>他们没有特意关注投票。</p>
+<p>许临照常上班。</p>
+<p>林澈照常去档案馆。</p>
+<p>中午，两个人互相发了几条消息。</p>
+<p>林澈说馆里新来了一批旧书。</p>
+<p>许临说单位食堂的汤太咸。</p>
+<p>下午四点，林澈发来一张照片。</p>
+<p>是窗台上的一盆绿萝。</p>
+<p>她说：</p>
+<p>“长出新叶子了。”</p>
+<p>许临回复：</p>
+<p>“回去看看。”</p>
+<p>晚上八点，表决结束。</p>
+<p>他们收到了同一条通知。</p>
+<p>全民情感许可审批结果</p>
+<p>已批准</p>
+<p>申请编号：E-2065-06184</p>
+<p>赞成</p>
+<p>71.4%</p>
+<p>反对</p>
+<p>28.6%</p>
+<p>审批结果：通过</p>
+<p>根据全民多数表决结果，本情感关系获准继续存续。</p>
+<p>林澈盯着屏幕。</p>
+<p>“百分之七十一点四。”</p>
+<p>许临点头。</p>
+<p>“通过了。”</p>
+<p>“还有百分之二十八点六的人反对。”</p>
+<p>“嗯。”</p>
+<p>“他们为什么反对？”</p>
+<p>“系统没有要求说明理由。”</p>
+<p>林澈想了想。</p>
+<p>“也许只是觉得我们不合适吧。”</p>
+<p>许临笑了。</p>
+<p>“随便他们。”</p>
+<p>林澈也笑了笑。</p>
+<p>她把手机放下。</p>
+<p>“牛肉还剩一点，要不要热热？”</p>
+<p>“好。”</p>
+<p>许临起身去厨房。</p>
+<p>路过餐桌时，他听见林澈轻声说：</p>
+<p>“原来我们还挺受欢迎的。”</p>
+<p>她的语气里没有多少高兴。</p>
+<p>更像是在陈述一个刚刚得知、却不知道该怎么理解的事实。</p>
+<p>那天晚上，两个人吃完饭，一起看了一部电影。</p>
+<p>电影结束时已经接近十一点。</p>
+<p>许临关掉电视。</p>
+<p>林澈靠在他的肩膀上睡着了。</p>
+<p>他没有叫醒她。</p>
+<p>窗外的城市十分安静。</p>
+<p>他们的爱情获得了数百万人的赞成。</p>
+<p>有效期一年。</p>
+<p>五</p>
+<p>七月，管理处迎来了一位熟悉的申请人。</p>
+<p>许临起初没有认出他。</p>
+<p>直到对方拿出材料，他才想起来。</p>
+<p>那是几个月前，因为女方母亲反对而被暂缓审批的年轻男人。</p>
+<p>他现在二十八岁。</p>
+<p>依然没有稳定工作。</p>
+<p>但创业项目已经开始有了一些收入。</p>
+<p>“许先生，好久不见。”</p>
+<p>男人笑着打招呼。</p>
+<p>“好久不见。”</p>
+<p>许临接过文件。</p>
+<p>“这次是来申请什么？”</p>
+<p>“还是原来的许可证。”</p>
+<p>“你们还在一起？”</p>
+<p>“嗯。”</p>
+<p>男人有些不好意思。</p>
+<p>“其实一直没分开。”</p>
+<p>许临翻阅材料。</p>
+<p>申请人和情感对象均表示自愿。</p>
+<p>双方已交往四年。</p>
+<p>没有骚扰、胁迫或其他侵害记录。</p>
+<p>女方母亲仍然表示反对。</p>
+<p>但按照新法律，她的意见只占一票。</p>
+<p>男人显然也知道这一点。</p>
+<p>“这次应该能过了吧？”</p>
+<p>许临没有作出保证。</p>
+<p>“需要看全民表决结果。”</p>
+<p>“明白。”</p>
+<p>男人点头。</p>
+<p>“不过，我觉得应该没什么问题。”</p>
+<p>“为什么？”</p>
+<p>“我们又没做什么坏事。”</p>
+<p>他笑了笑。</p>
+<p>“大家总不至于连这个都不让吧。”</p>
+<p>许临没有回答。</p>
+<p>他只是替对方完成了材料核验。</p>
+<p>申请顺利进入当天的表决。</p>
+<p>晚上八点，结果公布。</p>
+<p>情感许可审批结果</p>
+<p>未通过</p>
+<p>赞成</p>
+<p>49.8%</p>
+<p>反对</p>
+<p>50.2%</p>
+<p>依据《公民情感保护法》第四次修订规定，本申请未获得社会多数认可，不予批准。</p>
+<p>许临看着结果，沉默了一会儿。</p>
+<p>他调出了当天的公开讨论记录。</p>
+<p>其中最热门的一条评论是：</p>
+<p>“男方都快三十了，工作还不稳定，女方跟着他能有什么好日子？”</p>
+<p>下面有不少附和。</p>
+<p>“确实，爱情不能当饭吃。”</p>
+<p>“女方母亲反对也不是没有道理。”</p>
+<p>“我觉得这样的人不适合进入长期关系。”</p>
+<p>当然，也有人支持。</p>
+<p>“人家已经在一起四年了。”</p>
+<p>“又没有证据证明男方伤害过女方。”</p>
+<p>“未来的生活是他们自己的事情。”</p>
+<p>但最后，反对者多了一点。</p>
+<p>零点四个百分点。</p>
+<p>许临望着屏幕。</p>
+<p>他知道该怎么处理。</p>
+<p>只需要点击「发送驳回通知」。</p>
+<p>系统就会自动向双方送达结果，并告知后续情感终止义务。</p>
+<p>他做过无数次这样的工作。</p>
+<p>可这一次，他迟迟没有点击。</p>
+<p>因为他突然想起，自己几个月前曾经对林澈说过：</p>
+<p>“至少父母不能再单独否决了。”</p>
+<p>现在，女方的母亲确实不能否决。</p>
+<p>她只有一票。</p>
+<p>可是，另外几百万个不认识他们的人，也有了各自的一票。</p>
+<p>最终，这些票加起来，仍然可以决定他们的感情。</p>
+<p>许临终于按下发送按钮。</p>
+<p>屏幕显示：</p>
+<p>「通知送达成功。」</p>
+<p>整个过程不到两秒钟。</p>
+<p>第二天上午，男人再次来到管理处。</p>
+<p>许临把审批结果交给他。</p>
+<p>“对不起，您的申请没有通过。”</p>
+<p>男人点了点头。</p>
+<p>“我知道。”</p>
+<p>“您可以在规定时间后重新申请。”</p>
+<p>“嗯。”</p>
+<p>“另外，根据法律要求，您需要……”</p>
+<p>“停止维持这段感情。”</p>
+<p>男人替他说完。</p>
+<p>许临没有说话。</p>
+<p>男人把通知书折好，放进口袋。</p>
+<p>过了一会儿，他问：</p>
+<p>“许先生，你觉得我以后能有稳定工作吗？”</p>
+<p>许临有些意外。</p>
+<p>“我不清楚。”</p>
+<p>“我也不清楚。”</p>
+<p>男人笑了笑。</p>
+<p>“不过，我会努力。”</p>
+<p>他站起来。</p>
+<p>“谢谢你。”</p>
+<p>“没关系。”</p>
+<p>男人走到门口时，忽然回过头。</p>
+<p>“对了。”</p>
+<p>“嗯？”</p>
+<p>“她说她还愿意等我。”</p>
+<p>许临没有回答。</p>
+<p>男人又笑了笑。</p>
+<p>“我只是告诉你一声。”</p>
+<p>然后，他离开了。</p>
+<p>大厅里仍然有很多人。</p>
+<p>有人申请爱情。</p>
+<p>有人申请结束关系。</p>
+<p>有人填写复议材料。</p>
+<p>还有人在咨询许可证续期的时间。</p>
+<p>工作人员叫着号码。</p>
+<p>电子屏不断刷新。</p>
+<p>没有任何人注意到，刚才有一个年轻男人失去了继续合法爱着某个人的资格。</p>
+<p>许临把下一份申请放在桌上。</p>
+<p>“下一位。”</p>
+<p>六</p>
+<p>八月，情感表决平台推出了年度统计功能。</p>
+<p>公民可以查看自己过去一年参与过多少次表决。</p>
+<p>投出多少赞成票。</p>
+<p>投出多少反对票。</p>
+<p>以及自己的意见与最终社会多数意见的一致程度。</p>
+<p>这项功能很受欢迎。</p>
+<p>很多人开始在社交平台分享自己的成绩。</p>
+<p>“我今年参与了三千多次投票。”</p>
+<p>“我的意见跟多数人一致率有百分之八十七。”</p>
+<p>“我才百分之六十一，是不是太另类了？”</p>
+<p>有人开玩笑说：</p>
+<p>“你这么不会判断别人的爱情，以后还是少投点吧。”</p>
+<p>评论区一片笑声。</p>
+<p>随后，一些网络平台开始整理情感表决攻略。</p>
+<p>“如何快速识别高风险情感关系。”</p>
+<p>“哪些类型的爱情最容易获得社会认可。”</p>
+<p>“提高情感许可通过率的十个技巧。”</p>
+<p>还有人制作了付费课程。</p>
+<p>帮助申请人优化公开资料。</p>
+<p>选择更加容易获得好感的表述。</p>
+<p>比如，不要写：</p>
+<p>“我没有固定工作，但我很喜欢她。”</p>
+<p>而应该写：</p>
+<p>“目前正在积极探索职业发展方向，双方具有长期稳定的情感基础。”</p>
+<p>不要写：</p>
+<p>“我们经常吵架，但总能和好。”</p>
+<p>而应该写：</p>
+<p>“双方能够通过充分沟通解决关系中的分歧。”</p>
+<p>这些课程受到不少欢迎。</p>
+<p>甚至有人专门提供情感申请文书润色服务。</p>
+<p>许临第一次看到相关广告时，觉得有些好笑。</p>
+<p>他把广告拿给林澈看。</p>
+<p>“现在谈恋爱还得写材料。”</p>
+<p>林澈看了两眼。</p>
+<p>“也正常。”</p>
+<p>“正常？”</p>
+<p>“你申请奖学金要写材料，找工作要写简历。”</p>
+<p>她把手机还给他。</p>
+<p>“现在喜欢一个人，也得让别人觉得你有资格。”</p>
+<p>许临没有再笑。</p>
+<p>那天晚上，他们去超市买东西。</p>
+<p>结账的时候，收银员正在和同事聊天。</p>
+<p>“昨天那个投票你看了吗？”</p>
+<p>“哪个？”</p>
+<p>“就是那个异地恋的。”</p>
+<p>“看了。”</p>
+<p>“你投什么？”</p>
+<p>“反对。”</p>
+<p>“为什么？”</p>
+<p>“异地恋嘛，感觉不靠谱。”</p>
+<p>“我投的赞成。”</p>
+<p>“啊？为什么？”</p>
+<p>“没为什么，随手点的。”</p>
+<p>两个人笑了起来。</p>
+<p>收银员把袋子递给许临。</p>
+<p>“您好，一共八十六元。”</p>
+<p>许临扫码付款。</p>
+<p>林澈拎起袋子。</p>
+<p>他们走出超市。</p>
+<p>街上有人遛狗。</p>
+<p>孩子们在广场上玩滑板。</p>
+<p>几个年轻人坐在奶茶店门口聊天。</p>
+<p>一切都很正常。</p>
+<p>林澈突然说：</p>
+<p>“你知道吗，我有时候觉得这个社会挺温柔的。”</p>
+<p>许临看向她。</p>
+<p>“为什么？”</p>
+<p>“因为大家好像真的相信，自己是在帮助别人。”</p>
+<p>“嗯。”</p>
+<p>“那个收银员也是。”</p>
+<p>“她只是觉得异地恋不靠谱。”</p>
+<p>林澈停顿了一下。</p>
+<p>“但我不明白。”</p>
+<p>“她自己不想谈异地恋，为什么就能决定别人可不可以谈？”</p>
+<p>许临沉默片刻。</p>
+<p>“可能因为法律让她这样做。”</p>
+<p>“那法律为什么让她这样做？”</p>
+<p>许临想了很久。</p>
+<p>最后，他说：</p>
+<p>“因为我们投票同意了。”</p>
+<p>林澈没有继续问。</p>
+<p>两个人沿着路灯下的人行道，慢慢走回家。</p>
+<p>七</p>
+<p>十月，全国情感表决平台迎来了注册使用一周年纪念活动。</p>
+<p>政府公布了一份年度报告。</p>
+<p>报告显示，公民参与度持续提高。</p>
+<p>情感许可审批时间明显缩短。</p>
+<p>管理处的人工审核成本也大幅下降。</p>
+<p>越来越多的人认为，全民表决制度比过去更加公平。</p>
+<p>报纸发表社论：</p>
+<p>《多数人的幸福，才是真正的社会幸福》。</p>
+<p>文章指出，任何情感关系都不能完全脱离社会而存在。</p>
+<p>既然每个人都是社会共同体的一员，那么社会就有权通过民主程序，对具有公共影响的情感关系作出判断。</p>
+<p>社论最后写道：</p>
+<p>“我们已经实现了情感事务的广泛民主参与，这是现代文明的一项重要成果。”</p>
+<p>许临读完文章，把报纸放在桌上。</p>
+<p>他已经不太愿意讨论这些事情。</p>
+<p>因为工作每天都在继续。</p>
+<p>有时，他会遇到明显不合理的审批结果。</p>
+<p>有时，也会看见法律帮助一些人摆脱危险的关系。</p>
+<p>他知道，社会上确实存在伤害他人的情感行为。</p>
+<p>也知道，一些人确实需要保护。</p>
+<p>但他越来越不确定，自己参与建立的制度，究竟保护了什么，又夺走了什么。</p>
+<p>他曾经尝试写过一份内部建议。</p>
+<p>建议将情感许可的适用范围重新限定为追求、接触和其他可能影响他人的外在行为，不再审批没有侵犯他人权益的私人感受。</p>
+<p>他把材料交给主管。</p>
+<p>主管看完之后，没有批评他。</p>
+<p>反而认真地和他讨论了很久。</p>
+<p>“你的意见很有价值。”</p>
+<p>主管说。</p>
+<p>许临有些意外。</p>
+<p>“那能提交上去吗？”</p>
+<p>“当然可以。”</p>
+<p>主管把文件放在桌上。</p>
+<p>“不过，我得提醒你。”</p>
+<p>“什么？”</p>
+<p>“现在的制度已经运行了这么久。”</p>
+<p>“社会对情感审批形成了稳定的预期。”</p>
+<p>“如果突然取消审批，你有没有考虑过，那些认为自己受到情感影响的人，会不会觉得权益受到侵害？”</p>
+<p>许临说：</p>
+<p>“可一个人的感受并不必然意味着另一个人侵犯了他的权利。”</p>
+<p>“我理解。”</p>
+<p>主管点头。</p>
+<p>“但你也得理解他们。”</p>
+<p>“比如，一个人明确反对别人喜欢自己。”</p>
+<p>“如果法律不保护他的意见，他会不会觉得自己的意愿被无视？”</p>
+<p>许临想了想。</p>
+<p>“法律可以禁止骚扰。”</p>
+<p>“那如果对方从不骚扰，只是在心里喜欢他呢？”</p>
+<p>“那就不应该受到处罚。”</p>
+<p>主管看着他。</p>
+<p>“可是，被喜欢的人可能会感到不舒服。”</p>
+<p>“……”</p>
+<p>“许临，法律不能只考虑申请人的自由。”</p>
+<p>“我们也必须考虑其他人的感受。”</p>
+<p>许临突然发现，他们又回到了同一个地方。</p>
+<p>无论怎样讨论，最后总有人会说：</p>
+<p>“我们还必须考虑其他人的感受。”</p>
+<p>而这句话似乎永远正确。</p>
+<p>因为世界上永远存在其他人。</p>
+<p>主管把文件还给他。</p>
+<p>“建议我会替你转交。”</p>
+<p>“不过，现在不是讨论根本改革的好时机。”</p>
+<p>“为什么？”</p>
+<p>“社会总体上还是满意的。”</p>
+<p>主管笑了笑。</p>
+<p>“至少，我们不能为了少数人的不满，就否定多数人的幸福。”</p>
+<p>许临把材料收起来。</p>
+<p>那天，他没有再说什么。</p>
+<p>八</p>
+<p>十一月，天气渐渐冷了。</p>
+<p>林澈所在的档案馆开始整理一批旧时代的私人通信。</p>
+<p>其中有一本保存完整的日记。</p>
+<p>日记的主人是一名普通中学教师。</p>
+<p>她在年轻时喜欢过一个人。</p>
+<p>对方后来结婚了。</p>
+<p>她没有打扰，也没有再联系。</p>
+<p>只是偶尔在日记里写下关于那个人的回忆。</p>
+<p>有时是一句话。</p>
+<p>有时只有一个日期。</p>
+<p>最后一篇与那个人有关的记录写于她六十八岁那年。</p>
+<p>“今天路过从前那条街，忽然想起年轻时候的事情。”</p>
+<p>“已经很久没有见过他了。”</p>
+<p>“希望他过得好。”</p>
+<p>林澈坐在工作台前，慢慢读完。</p>
+<p>她不知道这位教师后来有没有爱上其他人。</p>
+<p>也不知道对方是否曾经知道她的心意。</p>
+<p>日记里没有写。</p>
+<p>但有一点很明显。</p>
+<p>那个女人没有伤害任何人。</p>
+<p>她只是把一份没有结果的感情，安静地保存了很多年。</p>
+<p>林澈忽然想到，如果这个女人生活在今天，会发生什么？</p>
+<p>她需要先获得那个男人的同意。</p>
+<p>如果他结婚了，他的妻子也许会反对。</p>
+<p>她的家人可能不愿意看见她一直怀念别人。</p>
+<p>她的同事或许会觉得，她应该放下过去。</p>
+<p>最后，整个社会还要为她的感情投票。</p>
+<p>可能有人赞成。</p>
+<p>也可能有人反对。</p>
+<p>而那本日记，或许会成为她违规维持情感的证据。</p>
+<p>林澈把日记合上。</p>
+<p>窗外正在下小雨。</p>
+<p>她取出一张修复记录表。</p>
+<p>在最后一栏写下：</p>
+<p>「纸张老化，部分字迹褪色，整体保存状况良好。」</p>
+<p>她没有写任何别的东西。</p>
+<p>因为这只是她的工作。</p>
+<p>她不需要对一个几十年前的陌生女人，发表关于爱情的意见。</p>
+<p>九</p>
+<p>十二月，许临收到一份新的政策研究报告。</p>
+<p>报告来自国家情感关系管理委员会。</p>
+<p>标题是：</p>
+<p>《关于进一步完善少数群体情感权益保障机制的研究》。</p>
+<p>报告指出，当前全民多数表决制度总体运行良好，但也暴露出一个值得关注的问题。</p>
+<p>部分公民认为，简单多数原则可能忽视少数人的正当意见。</p>
+<p>例如，在一份情感许可申请中，即使存在相当数量的反对票，只要赞成票略多，许可依然可以通过。</p>
+<p>一些社会团体对此提出质疑。</p>
+<p>他们认为，少数人的反对意见不应仅仅因为人数较少，就失去法律效力。</p>
+<p>其中一位研究员在报告里写道：</p>
+<p>“现代社会的进步，不仅体现在尊重多数，也体现在保护少数。”</p>
+<p>“任何一个公民，都不应因为自己的意见不被多数接受，就失去平等表达和参与公共决策的权利。”</p>
+<p>许临读到这里，觉得这段话并没有什么问题。</p>
+<p>保护少数人的权利，本来就是重要的事情。</p>
+<p>可报告的下一页，出现了一项新的建议。</p>
+<p>为避免社会多数对少数意见形成结构性压制，建议研究在重大情感许可事项中引入全体无异议原则。在该原则下，任何公民依法提出的有效反对意见，均应获得充分保护。未能取得全体公民一致认可的情感关系，原则上不予批准。</p>
+<p>许临盯着这段文字。</p>
+<p>他读了一遍。</p>
+<p>又读了一遍。</p>
+<p>然后慢慢把报告放下。</p>
+<p>办公室里很安静。</p>
+<p>有人正在打印文件。</p>
+<p>有人在讨论年终考核。</p>
+<p>周明坐在对面，问他：</p>
+<p>“怎么了？”</p>
+<p>许临把报告递过去。</p>
+<p>“你看看这个。”</p>
+<p>周明读了几行。</p>
+<p>“保护少数人意见？”</p>
+<p>“嗯。”</p>
+<p>“挺好的啊。”</p>
+<p>“你再往下看。”</p>
+<p>周明继续读。</p>
+<p>几秒钟后，他点点头。</p>
+<p>“哦，一致同意。”</p>
+<p>许临问：</p>
+<p>“你觉得怎么样？”</p>
+<p>“还行吧。”</p>
+<p>“还行？”</p>
+<p>“至少不会出现有人强烈反对，结果因为少数服从多数就被忽略的情况。”</p>
+<p>许临没有说话。</p>
+<p>周明把报告还给他。</p>
+<p>“不过应该不会真改吧？”</p>
+<p>“为什么？”</p>
+<p>“太严格了。”</p>
+<p>许临点头。</p>
+<p>“我也觉得。”</p>
+<p>周明笑了笑。</p>
+<p>“你最近是不是太紧张了？”</p>
+<p>“可能吧。”</p>
+<p>“下班去吃饭？”</p>
+<p>“不了，今天林澈在家等我。”</p>
+<p>“行。”</p>
+<p>周明继续处理自己的文件。</p>
+<p>许临把报告保存进了工作档案。</p>
+<p>他没有再打开。</p>
+<p>十</p>
+<p>那天晚上，林澈做了晚饭。</p>
+<p>是很简单的家常菜。</p>
+<p>一道炒青菜，一份炖豆腐，还有许临喜欢的红烧肉。</p>
+<p>两个人边吃边聊天。</p>
+<p>林澈说起档案馆里一位同事的孩子。</p>
+<p>许临说起单位准备调整年终奖金。</p>
+<p>他们讨论春节回谁家。</p>
+<p>讨论要不要换一台洗衣机。</p>
+<p>还讨论了一会儿房租。</p>
+<p>吃完饭，许临负责洗碗。</p>
+<p>林澈坐在客厅里看书。</p>
+<p>洗完碗后，他走到沙发旁，坐了下来。</p>
+<p>林澈抬头看他。</p>
+<p>“怎么了？”</p>
+<p>“没什么。”</p>
+<p>“你今天好像有心事。”</p>
+<p>许临想起下午那份报告。</p>
+<p>“单位有个新提案。”</p>
+<p>“什么提案？”</p>
+<p>“可能会调整情感审批制度。”</p>
+<p>林澈合上书。</p>
+<p>“又调整？”</p>
+<p>“只是研究。”</p>
+<p>“这次改什么？”</p>
+<p>“有人觉得多数表决不能充分保护少数人的意见。”</p>
+<p>林澈想了想。</p>
+<p>“这话本身没错。”</p>
+<p>“嗯。”</p>
+<p>“所以呢？”</p>
+<p>许临停顿了一下。</p>
+<p>“他们想研究，是不是每一个反对者的意见，都应该得到充分保障。”</p>
+<p>林澈看着他。</p>
+<p>过了一会儿，她轻声问：</p>
+<p>“如果有一个人反对呢？”</p>
+<p>许临没有回答。</p>
+<p>林澈继续问：</p>
+<p>“就一个人。”</p>
+<p>“全世界那么多人，只有一个人反对。”</p>
+<p>“是不是也不能通过？”</p>
+<p>许临点了点头。</p>
+<p>“按照提案，是这样。”</p>
+<p>林澈沉默了。</p>
+<p>客厅里只剩下挂钟的声音。</p>
+<p>过了很久，她忽然笑了笑。</p>
+<p>“应该不会通过吧。”</p>
+<p>许临也笑了。</p>
+<p>“我也觉得。”</p>
+<p>“毕竟太荒唐了。”</p>
+<p>“是啊。”</p>
+<p>他们没有继续讨论。</p>
+<p>林澈重新打开书。</p>
+<p>许临靠在沙发上，闭上眼睛。</p>
+<p>过了一会儿，林澈伸手摸了摸他的头发。</p>
+<p>“困了？”</p>
+<p>“有点。”</p>
+<p>“那早点睡吧。”</p>
+<p>“嗯。”</p>
+<p>许临睁开眼睛。</p>
+<p>“林澈。”</p>
+<p>“怎么了？”</p>
+<p>“你还爱我吗？”</p>
+<p>她笑了。</p>
+<p>“怎么突然问这个？”</p>
+<p>“就是想问。”</p>
+<p>“爱啊。”</p>
+<p>“那就好。”</p>
+<p>林澈把书放在一旁，靠在他肩膀上。</p>
+<p>“你呢？”</p>
+<p>“我也爱你。”</p>
+<p>她满意地点点头。</p>
+<p>屋里很暖和。</p>
+<p>窗外的雨已经停了。</p>
+<p>过了一会儿，许临起身去关灯。</p>
+<p>睡觉之前，他看了一眼手机。</p>
+<p>国家公民服务平台推送了一条通知。</p>
+<p>「《关于进一步完善少数群体情感权益保障机制的若干建议》已进入公开征求意见阶段。」</p>
+<p>下面是一句宣传语。</p>
+<p>“一个人的声音，也值得整个社会倾听。”</p>
+<p>许临看了看。</p>
+<p>没有点开。</p>
+<p>他把手机调成静音，放在床头。</p>
+<p>林澈已经躺下了。</p>
+<p>“明天要早起吗？”</p>
+<p>她问。</p>
+<p>“八点上班。”</p>
+<p>“那早点睡。”</p>
+<p>“好。”</p>
+<p>他关掉灯。</p>
+<p>房间里暗了下来。</p>
+<p>第二天，城市仍然会准时醒来。</p>
+<p>公共交通依然正常运行。</p>
+<p>商店仍然会开门。</p>
+<p>学生依然要上课。</p>
+<p>上班的人依然要工作。</p>
+<p>没有人知道，这份看上去再普通不过的政策建议，最后会改变多少人的生活。</p>
+<p>而那个夜晚，全国已有数百万人在征求意见页面上选择了「赞成」。</p>
+<p>他们之中，许多人刚刚才在另一项情感许可表决中，以多数人的身份，否决了素不相识的两个人继续相爱的请求。</p>
+<p>如今，他们又认为，每一个少数人的意见都不应被忽视。</p>
+<p>这并没有让他们感到矛盾。</p>
+<p>因为在他们看来，这两件事情都很正确。</p>
+<p>保护多数人的共同利益。</p>
+<p>尊重少数人的反对意见。</p>
+<p>两者都代表着文明的进步。</p>
+<p>许临睡着之前，隐约听见林澈说了一句话。</p>
+<p>“明天好像会降温。”</p>
+<p>“嗯。”</p>
+<p>“记得多穿一点。”</p>
+<p>“好。”</p>
+<p>然后，他们睡着了。</p>
+<p>窗外没有警笛。</p>
+<p>没有游行。</p>
+<p>没有争吵。</p>
+<p>整座城市安静得像往常一样。</p>
+<p>一切都在正常运转。</p>
+<p>第四章《多数人的幸福》· 完</p>
+<p>下一章（最终章）：《最后一票》</p>
+<nav class="chapter-links" aria-label="作品章节"><a href="/literature/permit/03/" title="第三章　我们" rel="prev">上一章</a><a href="/literature/permit/" title="情感许可证">目录</a><a href="/literature/permit/05/" title="第五章　最后一票" rel="next">下一章</a></nav></div><footer><div class="meta"></div></footer></article></div><div class="wrap" id="comments"></div></div><div id="sidebar"><div class="inner"><div class="panels"><div class="inner"><div class="contents panel pjax" data-title="文章目录"></div><div class="related panel pjax" data-title="系列文章"></div><div class="overview panel" data-title="站点概览"><div class="author" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><img class="image" loading="lazy" decoding="async" itemprop="image" alt="美緒" src="/assets/ether/characters/mio/avatar/mio-avatar.webp"><p class="name" itemprop="name">夏樹ナツキ</p><div class="description" itemprop="description">文字，留在世界的空白处。</div></div><nav class="state"><div class="item posts"><a href="/archives/"><span class="count">3</span><span class="name">文章</span></a></div></nav><div class="social"><a target="_blank" rel="noopener" href="https://github.com/mousquetaire123" class="item github" title="https://github.com/mousquetaire123" aria-label="GitHub"><i class="ic i-github"></i></a></div><div class="menu"><li class="item"><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a></li><li class="item"><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a></li><li class="item"><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a></li><li class="item"><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></li></div></div></div></div><ul id="quick"><li class="prev pjax"></li><li class="up"><i class="ic i-arrow-up"></i></li><li class="down"><i class="ic i-arrow-down"></i></li><li class="next pjax"></li><li class="percent"></li></ul></div></div><div class="dimmer"></div></div><div id="player"></div></main><footer id="footer"><div class="inner"><div class="widgets"></div><div class="status"><div class="copyright">© 2022 -<span itemprop="copyrightYear">2026</span><span class="with-love"><i class="ic i-star"></i></span><span class="author" itemprop="copyrightHolder">夏樹ナツキ @ ÉTHER · 以太</span></div><div class="count"><span class="post-meta-item-icon"><i class="ic i-chart-area"></i></span><span title="站点总字数">5k 字</span><span class="post-meta-divider"> | </span><span class="post-meta-item-icon"><i class="ic i-coffee"></i></span><span title="站点阅读时长">5 分钟</span></div><div class="powered-by">基于 <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a> &amp; Theme.<a target="_blank" rel="noopener" href="https://github.com/theme-shoka-x/hexo-theme-shokaX/">ShokaX</a></div></div></div></footer></div><script data-config="" type="text/javascript">var LOCAL = {
+    ispost: false,
+    path: `literature/permit/04/`,
+    favicon: {
+        show: `（●´3｀●）やれやれだぜ`,
+        hide: `(´Д｀)大変だ！`
+    },
+    search: {
+        placeholder: "文章搜索",
+        empty: "关于 「 ${query} 」，什么也没搜到",
+        stats: "${time} ms 内找到 ${hits} 条结果"
+    },
+    nocopy: "false",
+    copyright: `复制成功，转载请遵守 <i class="ic i-creative-commons"></i> 协议。`,
+    copy_tex: false,
+    katex: false,
+    mermaid: false,
+    audio: undefined,
+    nocopy: false,
+    outime: true,
+    template: `<div class="note warning"><p><span class="label warning">文章时效性提示</span><br>这是一篇发布于 {{publish}} 天前，最后一次更新在 {{updated}} 天前的文章，部分信息可能已经发生改变，请注意甄别。</p></div>`,
+    quiz: {
+        choice: `单选题`,
+        multiple: `多选题`,
+        true_false: `判断题`,
+        essay: `问答题`,
+        gap_fill: `填空题`,
+        mistake: `错题备注`
+    }
+};
+</script><script src="/js/siteInit.js?v=0.5.4" type="module" fetchpriority="high" defer=""></script><script defer="" src="/ether/site.js"></script>
+        <div id="ether-mascot" class="ether-mascot" hidden="" data-default="off">
+          <button class="mascot-trigger" type="button" aria-label="和美緒互动" aria-expanded="false" aria-controls="ether-mascot-panel">
+            <img alt="" decoding="async" data-src="/assets/ether/characters/mio/portraits/mio-mascot.webp">
+          </button>
+          <section id="ether-mascot-panel" class="mascot-panel" aria-label="美緒的阅读助手" hidden="">
+            <div class="mascot-heading">
+              <a class="mascot-profile" href="/about/mio/">美緒</a>
+              <button class="mascot-close" type="button" aria-label="收起对话框">×</button>
+            </div>
+            <p class="mascot-line">今天想读点什么？</p>
+            <div class="mascot-actions">
+              <button class="mascot-search" type="button">搜索文章</button>
+              <a class="mascot-literature" href="/literature/">文学书架</a>
+              <button class="mascot-top" type="button">回到顶部</button>
+            </div>
+          </section>
+        </div><dialog class="ether-drawer" id="ether-menu" aria-labelledby="ether-menu-title"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="ether-menu-title">主导航</h2><nav><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></nav></dialog><dialog class="ether-search" id="ether-search-dialog" aria-labelledby="search-title" data-index="/ether/articles.json"><form method="dialog"><button aria-label="关闭搜索">×</button></form><h2 id="search-title">搜索文章</h2><input type="search" aria-label="标题或正文" placeholder="输入文章标题或正文" autofocus=""><p role="status"></p><ul></ul></dialog></body></html>

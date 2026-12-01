@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="zh-CN"><head><script>window.etherTheme = (function createEtherTheme() {
+  const modeKey = 'ether-theme-mode';
+  const positionKey = 'ether-solar-position';
+  const modes = ['light', 'dark', 'system', 'solar'];
+  const scheme = matchMedia('(prefers-color-scheme:dark)');
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function write(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {}
+  }
+  function storedPosition() {
+    try {
+      const value = JSON.parse(read(positionKey));
+      const coords = value?.coords;
+      if (Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+        Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180 && Number.isFinite(value.updatedAt)) return value;
+    } catch {}
+    return null;
+  }
+  // NOAA fractional-year equations. Compare solar elevation to the standard
+  // sunrise/sunset threshold, using UTC and geographic longitude directly.
+  function afterSunset(now, [latitude, longitude]) {
+    const year = now.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const day = Math.floor((now.getTime() - start) / 86400000);
+    const days = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    const g = 2 * Math.PI / days * (day + minutes / 1440 - .5);
+    const {sin, cos} = Math;
+    const equation = 229.18 * (.000075 + .001868 * cos(g) - .032077 * sin(g)
+      - .014615 * cos(2 * g) - .040849 * sin(2 * g));
+    const declination = .006918 - .399912 * cos(g) + .070257 * sin(g)
+      - .006758 * cos(2 * g) + .000907 * sin(2 * g)
+      - .002697 * cos(3 * g) + .00148 * sin(3 * g);
+    const rad = Math.PI / 180;
+    const hourAngle = ((minutes + equation + 4 * longitude) / 4 - 180) * rad;
+    const lat = latitude * rad;
+    const sinAltitude = sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle);
+    return sinAltitude < sin(-.833 * rad);
+  }
+  const savedMode = read(modeKey);
+  const legacy = read('theme');
+  let mode = modes.includes(savedMode) ? savedMode : (legacy === 'dark' || legacy === 'light' ? legacy : 'system');
+  let position = storedPosition();
+  return {
+    get mode() { return mode; },
+    get hasPosition() { return position !== null; },
+    get needsPositionRefresh() { return !position || Date.now() - position.updatedAt > 30 * 60 * 1000; },
+    setMode(value) {
+      if (!modes.includes(value)) return;
+      mode = value;
+      write(modeKey, mode);
+    },
+    setPosition(coords) {
+      position = coords ? {
+        coords: [coords.latitude, coords.longitude].map(value => Math.round(value * 10) / 10),
+        updatedAt: Date.now()
+      } : null;
+      write(positionKey, position && JSON.stringify(position));
+    },
+    apply(now = new Date()) {
+      const dark = mode === 'dark' || (mode !== 'light' &&
+        (mode === 'solar' && position ? afterSunset(now, position.coords) : scheme.matches));
+      if (dark) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      // Keep the upstream theme's early initializer in sync with the effective color.
+      const effective = dark ? 'dark' : 'light';
+      if (read(modeKey) !== mode) write(modeKey, mode);
+      if (read('theme') !== effective) write('theme', effective);
+      return dark;
+    }
+  };
+})(); window.etherTheme.apply();</script><script>(function selectHero(pools) {
+    function draw(entries) {
+      let roll = Math.random() * entries.reduce((sum, entry) => sum + entry.weight, 0);
+      return entries.find(entry => (roll -= entry.weight) < 0) || entries[entries.length - 1];
+    }
+    const day = draw(draw(pools.day).items), night = draw(draw(pools.night).items);
+    const dark = window.etherTheme.apply();
+    if (pools.intro === 'home') {
+      const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      let firstVisit = false;
+      try {
+        const key = 'ether-awakening-v1';
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, 'seen');
+          firstVisit = true;
+        }
+      } catch {}
+      if (reloaded || firstVisit) {
+        document.documentElement.dataset.etherIntro = 'full';
+        addEventListener('pageshow', event => {
+          if (event.persisted) delete document.documentElement.dataset.etherIntro;
+        });
+      }
+    } else if (pools.intro === 'short') {
+      document.documentElement.dataset.etherIntro = 'short';
+    }
+    window.etherHero = (isDark = dark) => {
+      if (matchMedia('(max-width:640px)').matches) {
+        return (isDark ? pools.phoneNight || night.mobile : pools.phoneDay || day.mobile);
+      }
+      return (isDark ? night : day).desktop;
+    };
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = window.etherHero();
+    document.head.append(link);
+  })({"day":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/light/mio-inner-hero-day.webp","mobile":"/assets/ether/mobile/mio-inner-hero-day-mobile.webp"}]}],"night":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/nuit/mio-inner-hero-night.webp","mobile":"/assets/ether/mobile/mio-inner-hero-night-mobile.webp"}]}],"phoneDay":null,"phoneNight":null,"intro":null})</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#222"><meta http-equiv="X-UA-COMPATIBLE" content="IE=edge,chrome=1"><meta name="renderer" content="webkit"><link rel="icon" type="image/ico" sizes="32x32" href="/assets/ether-icon.ico"><link rel="icon" type="image/svg+xml" href="/ether/brand/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/ether-touch.png"><link rel="alternate" href="/rss.xml" title="ÉTHER · 以太" type="application/rss+xml"><link rel="alternate" href="/atom.xml" title="ÉTHER · 以太" type="application/atom+xml"><link rel="alternate" type="application/json" title="ÉTHER · 以太" href="https://mousquetaire123.github.io/feed.json"><link rel="preconnect" href="https://s4.zstatic.net"><link rel="preconnect" href="https://at.alicdn.com"><link rel="modulepreload" href="/js/siteInit.js"><link rel="modulepreload" href="/js/nyx-player-YBKBM7JU.js"><link rel="modulepreload" href="/js/copy-tex-3WO4Z76C.js"><link rel="modulepreload" href="/js/post-UXDUNQN7.js"><link rel="modulepreload" href="/js/chunk-FPVJSUQ2.js"><link rel="modulepreload" href="/js/chunk-J3REPQYS.js"><link rel="stylesheet" href="/css/siteInit.css" media="none" onload="this.media='all'"><meta name="description" content="文字，留在世界的空白处。"><link rel="canonical" href="https://mousquetaire123.github.io/literature/fletri/21/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第二十一章　两个名字">
+<meta property="og:url" content="https://mousquetaire123.github.io/literature/fletri/21/index.html">
+<meta property="og:site_name" content="ÉTHER · 以太">
+<meta property="og:description" content="# 《枯萎》 # 第二十一章　两个名字 守墓人问吕克要找谁。吕克报了父母的名字，又说他们埋在一起。守墓人让他等一等，去门房翻登记簿。回来时，他把吕克领到一条窄道上，说石阶有些滑，别急着走。 到了墓前，守墓人把碑上的名字念了一遍。吕克说对，是这里。他听着那个人走远，把白杖靠在膝边，伸手去摸石头。两个名字刻得一样高。母亲的名字短一点，他来回摸了两遍，才在下面找到日期。那是他的生日。 他在那里站了一会儿">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T01:56:20.968Z">
+<meta property="article:modified_time" content="2026-12-01T01:56:20.967Z">
+<meta property="article:author" content="夏樹ナツキ">
+<meta name="twitter:card" content="summary"><link rel="stylesheet" href="/css/post.css?v=0.5.4"><!-- 临时处理--><title>第二十一章　两个名字</title><meta name="generator" content="Hexo 8.1.2"><meta name="author" content="夏樹ナツキ"><link rel="stylesheet" href="/ether/theme.css"><link rel="stylesheet" href="/ether/icons.css"></head><body itemscope="" itemtype="http://schema.org/WebPage" class="literary"><a class="skip" href="#main">跳至正文</a><div id="loading" class="ether-loader" aria-hidden="true"><img width="52" height="52" alt="" src="/assets/ether/system/mio-loading.webp"><span>✧</span></div><div id="pagefind_mount"></div><div id="container"><header id="header" itemscope="" itemtype="http://schema.org/WPHeader"><div class="inner"><div id="brand"><div class="pjax"><h1 itemprop="name headline">枯萎</h1></div></div><nav id="nav" class="ether-centered-search"><div class="inner"><button class="toggle" type="button" aria-label="主导航" aria-controls="ether-menu" aria-expanded="false"><div class="lines" aria-hidden="true"><span class="line"></span><span class="line"></span><span class="line"></span></div></button><ul class="menu"><li class="item title"><a href="/" rel="start"><img alt="" width="36" height="36" src="/ether/brand/icon.svg"><span>ÉTHER</span></a></li></ul><ul class="right" id="rightNav"><li class="item theme">
+      <button type="button" class="theme-trigger" aria-label="外观设置" aria-expanded="false" aria-controls="ether-theme-options">
+        <i class="ic i-sun" aria-hidden="true"></i>
+      </button>
+      <div id="ether-theme-options" class="theme-options" role="group" aria-label="外观设置" hidden="">
+        <button type="button" data-theme-choice="light">日间</button>
+        <button type="button" data-theme-choice="dark">夜间</button>
+        <button type="button" data-theme-choice="system">跟随系统</button>
+        <button type="button" data-theme-choice="solar">按日出日落</button>
+        <p class="theme-status" role="status"></p>
+        <div class="mascot-option"><button type="button" class="mascot-toggle" aria-controls="ether-mascot" aria-pressed="false">美緒阅读助手 <span aria-hidden="true">关</span></button></div>
+      </div></li><li class="item search"><button type="button" class="open-search" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="ether-search-dialog"><i class="ic i-search" aria-hidden="true"></i><span class="search-label">搜索文章</span></button></li></ul></div></nav></div><div class="pjax ether-route-cover" id="imgs"><noscript><img alt="" src="/assets/ether/characters/mio/light/mio-inner-hero-day.webp"></noscript><img loading="eager" decoding="async" fetchpriority="high" alt=""><script>document.currentScript.previousElementSibling.src = window.etherHero()</script></div></header><div id="waves"><svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs><g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0"></use><use xlink:href="#gentle-wave" x="48" y="3"></use><use xlink:href="#gentle-wave" x="48" y="5"></use><use xlink:href="#gentle-wave" x="48" y="7"></use></g></svg></div><main id="content"><div class="inner"><div class="pjax" id="main" tabindex="-1"><div class="page wrap"><article class="post block" itemscope="itemscope" itemtype="http://schema.org/Article" data-pagefind-body="data-pagefind-body" lang="zh-CN"><link itemprop="mainEntityOfPage" href="https://mousquetaire123.github.io/literature/fletri/21/index.html"><span hidden="hidden" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><meta itemprop="image" content="/assets/ether/characters/mio/avatar/mio-avatar.webp"><meta itemprop="name" content="夏樹ナツキ"><meta itemprop="description" content="言葉は、世界の余白に。, 文字，留在世界的空白处。"></span><span hidden="hidden" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization"><meta itemprop="name" content="ÉTHER · 以太"></span><div class="body md" itemprop="articleBody"><p><a class="reading-link" href="/literature/">返回文学书架</a></p><p class="reading-byline">夏樹ナツキ</p>
+<h2 id="第二十一章-两个名字"><a class="anchor" href="#第二十一章-两个名字">#</a> 第二十一章　两个名字</h2>
+<p>守墓人问吕克要找谁。吕克报了父母的名字，又说他们埋在一起。守墓人让他等一等，去门房翻登记簿。回来时，他把吕克领到一条窄道上，说石阶有些滑，别急着走。</p>
+<p>到了墓前，守墓人把碑上的名字念了一遍。吕克说对，是这里。他听着那个人走远，把白杖靠在膝边，伸手去摸石头。两个名字刻得一样高。母亲的名字短一点，他来回摸了两遍，才在下面找到日期。那是他的生日。</p>
+<p>他在那里站了一会儿。要走的时候，他把白杖往地上点了一下，像是想让屋里的人知道他出门了。声音很轻，隔着一排碑就听不见。</p>
+<p>埃莉丝的墓上放了一束鲜花。吕克的手碰到花束外头的纸，摸出一根已经折断的花茎。他把那一根拈出来，放在旁边。生日那天，她切蛋糕时把偏出去的一点奶油拨了回来。他记得。后来他把发生的事写给克莱尔，写了两页，没提那块蛋糕。</p>
+<p>到阿涅丝墓前时，他从外衣里拿出一支烟，点上。第一口呛得他弯下了腰。他把烟拿远，咳了一阵，又慢慢抽完了。烟灰落到裤腿上，他用手背掸了掸。阿涅丝收摊的时候总叫他先掸掉身上的碎屑，再上她女儿的车。她自己有一回把半袋梨搁在副驾驶座上，一路滴水，到家才发现。</p>
+<p>碎石路上有人走近。脚步在他身旁停下。</p>
+<p>“吕克。”</p>
+<p>是克莱尔。他抬了一下头，眼罩仍好好地戴在脸上。</p>
+<p>“玛丽昂告诉我她葬在这儿。”克莱尔说。她带来的花还没放下，纸包碰着大衣扣子。</p>
+<p>“信拿到了吗？”</p>
+<p>“拿到了。”</p>
+<p>他点点头。克莱尔弯腰把花放在碑前，直起身时，离他稍远了一步。他听见鞋底压碎石的声音。</p>
+<p>“替我报警吧。”吕克说，“让警察来这儿找我。”</p>
+<p>克莱尔没动。“你要我告诉他们什么？”</p>
+<p>“告诉他们，枯萎要自首。我在这里等。”</p>
+<p>她把手机拿出来。对面接通后，她先报了墓园的名字。接警的人请她把手边能看见的东西说清楚，她低下头，念了阿涅丝碑上的姓。再问到她身旁的人，她朝吕克看了一眼。</p>
+<p>“他说他叫枯萎。”</p>
+<p>打完电话，克莱尔把手机收回口袋。吕克还站在原处，手里捏着熄掉的烟头。她从花束底下抽出一小片折进去的包装纸，摊在墓碑边上。</p>
+<p>“放这儿吧。”她说。</p>
+<p>他摸到纸边，把烟头放了上去。</p>
+<p>警察到的时候，两个人仍站在碑前。一名警员隔着几步停下，问谁报的警。克莱尔说是她。另一人请吕克把双手伸出来，看见他还握着白杖，就叫他先把杖放在脚边。吕克照做了。</p>
+<p>“姓名？”警员问。</p>
+<p>“我叫吕克·莫罗，也叫‘枯萎’。”</p>
+<nav class="chapter-links" aria-label="作品章节"><a href="/literature/fletri/20/" title="第二十章　奥尔维耶的“枯萎”" rel="prev">上一章</a><a href="/literature/fletri/" title="枯萎">目录</a><a href="/literature/fletri/22/" title="第二十二章　眼罩" rel="next">下一章</a></nav></div><footer><div class="meta"></div></footer></article></div><div class="wrap" id="comments"></div></div><div id="sidebar"><div class="inner"><div class="panels"><div class="inner"><div class="contents panel pjax" data-title="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%AF%E8%90%8E"><span class="toc-number">1.</span> <span class="toc-text"> 《枯萎》</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E5%8D%81%E4%B8%80%E7%AB%A0-%E4%B8%A4%E4%B8%AA%E5%90%8D%E5%AD%97"><span class="toc-number">1.1.</span> <span class="toc-text"> 第二十一章　两个名字</span></a></li></ol></li></ol></div><div class="related panel pjax" data-title="系列文章"></div><div class="overview panel" data-title="站点概览"><div class="author" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><img class="image" loading="lazy" decoding="async" itemprop="image" alt="美緒" src="/assets/ether/characters/mio/avatar/mio-avatar.webp"><p class="name" itemprop="name">夏樹ナツキ</p><div class="description" itemprop="description">文字，留在世界的空白处。</div></div><nav class="state"><div class="item posts"><a href="/archives/"><span class="count">3</span><span class="name">文章</span></a></div></nav><div class="social"><a target="_blank" rel="noopener" href="https://github.com/mousquetaire123" class="item github" title="https://github.com/mousquetaire123" aria-label="GitHub"><i class="ic i-github"></i></a></div><div class="menu"><li class="item"><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a></li><li class="item"><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a></li><li class="item"><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a></li><li class="item"><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></li></div></div></div></div><ul id="quick"><li class="prev pjax"></li><li class="up"><i class="ic i-arrow-up"></i></li><li class="down"><i class="ic i-arrow-down"></i></li><li class="next pjax"></li><li class="percent"></li></ul></div></div><div class="dimmer"></div></div><div id="player"></div></main><footer id="footer"><div class="inner"><div class="widgets"></div><div class="status"><div class="copyright">© 2022 -<span itemprop="copyrightYear">2026</span><span class="with-love"><i class="ic i-star"></i></span><span class="author" itemprop="copyrightHolder">夏樹ナツキ @ ÉTHER · 以太</span></div><div class="count"><span class="post-meta-item-icon"><i class="ic i-chart-area"></i></span><span title="站点总字数">5k 字</span><span class="post-meta-divider"> | </span><span class="post-meta-item-icon"><i class="ic i-coffee"></i></span><span title="站点阅读时长">5 分钟</span></div><div class="powered-by">基于 <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a> &amp; Theme.<a target="_blank" rel="noopener" href="https://github.com/theme-shoka-x/hexo-theme-shokaX/">ShokaX</a></div></div></div></footer></div><script data-config="" type="text/javascript">var LOCAL = {
+    ispost: false,
+    path: `literature/fletri/21/`,
+    favicon: {
+        show: `（●´3｀●）やれやれだぜ`,
+        hide: `(´Д｀)大変だ！`
+    },
+    search: {
+        placeholder: "文章搜索",
+        empty: "关于 「 ${query} 」，什么也没搜到",
+        stats: "${time} ms 内找到 ${hits} 条结果"
+    },
+    nocopy: "false",
+    copyright: `复制成功，转载请遵守 <i class="ic i-creative-commons"></i> 协议。`,
+    copy_tex: false,
+    katex: false,
+    mermaid: false,
+    audio: undefined,
+    nocopy: false,
+    outime: true,
+    template: `<div class="note warning"><p><span class="label warning">文章时效性提示</span><br>这是一篇发布于 {{publish}} 天前，最后一次更新在 {{updated}} 天前的文章，部分信息可能已经发生改变，请注意甄别。</p></div>`,
+    quiz: {
+        choice: `单选题`,
+        multiple: `多选题`,
+        true_false: `判断题`,
+        essay: `问答题`,
+        gap_fill: `填空题`,
+        mistake: `错题备注`
+    }
+};
+</script><script src="/js/siteInit.js?v=0.5.4" type="module" fetchpriority="high" defer=""></script><script defer="" src="/ether/site.js"></script>
+        <div id="ether-mascot" class="ether-mascot" hidden="" data-default="off">
+          <button class="mascot-trigger" type="button" aria-label="和美緒互动" aria-expanded="false" aria-controls="ether-mascot-panel">
+            <img alt="" decoding="async" data-src="/assets/ether/characters/mio/portraits/mio-mascot.webp">
+          </button>
+          <section id="ether-mascot-panel" class="mascot-panel" aria-label="美緒的阅读助手" hidden="">
+            <div class="mascot-heading">
+              <a class="mascot-profile" href="/about/mio/">美緒</a>
+              <button class="mascot-close" type="button" aria-label="收起对话框">×</button>
+            </div>
+            <p class="mascot-line">今天想读点什么？</p>
+            <div class="mascot-actions">
+              <button class="mascot-search" type="button">搜索文章</button>
+              <a class="mascot-literature" href="/literature/">文学书架</a>
+              <button class="mascot-top" type="button">回到顶部</button>
+            </div>
+          </section>
+        </div><dialog class="ether-drawer" id="ether-menu" aria-labelledby="ether-menu-title"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="ether-menu-title">主导航</h2><nav><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></nav></dialog><dialog class="ether-search" id="ether-search-dialog" aria-labelledby="search-title" data-index="/ether/articles.json"><form method="dialog"><button aria-label="关闭搜索">×</button></form><h2 id="search-title">搜索文章</h2><input type="search" aria-label="标题或正文" placeholder="输入文章标题或正文" autofocus=""><p role="status"></p><ul></ul></dialog></body></html>

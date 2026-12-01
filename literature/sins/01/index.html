@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="zh-CN"><head><script>window.etherTheme = (function createEtherTheme() {
+  const modeKey = 'ether-theme-mode';
+  const positionKey = 'ether-solar-position';
+  const modes = ['light', 'dark', 'system', 'solar'];
+  const scheme = matchMedia('(prefers-color-scheme:dark)');
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function write(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {}
+  }
+  function storedPosition() {
+    try {
+      const value = JSON.parse(read(positionKey));
+      const coords = value?.coords;
+      if (Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+        Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180 && Number.isFinite(value.updatedAt)) return value;
+    } catch {}
+    return null;
+  }
+  // NOAA fractional-year equations. Compare solar elevation to the standard
+  // sunrise/sunset threshold, using UTC and geographic longitude directly.
+  function afterSunset(now, [latitude, longitude]) {
+    const year = now.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const day = Math.floor((now.getTime() - start) / 86400000);
+    const days = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    const g = 2 * Math.PI / days * (day + minutes / 1440 - .5);
+    const {sin, cos} = Math;
+    const equation = 229.18 * (.000075 + .001868 * cos(g) - .032077 * sin(g)
+      - .014615 * cos(2 * g) - .040849 * sin(2 * g));
+    const declination = .006918 - .399912 * cos(g) + .070257 * sin(g)
+      - .006758 * cos(2 * g) + .000907 * sin(2 * g)
+      - .002697 * cos(3 * g) + .00148 * sin(3 * g);
+    const rad = Math.PI / 180;
+    const hourAngle = ((minutes + equation + 4 * longitude) / 4 - 180) * rad;
+    const lat = latitude * rad;
+    const sinAltitude = sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle);
+    return sinAltitude < sin(-.833 * rad);
+  }
+  const savedMode = read(modeKey);
+  const legacy = read('theme');
+  let mode = modes.includes(savedMode) ? savedMode : (legacy === 'dark' || legacy === 'light' ? legacy : 'system');
+  let position = storedPosition();
+  return {
+    get mode() { return mode; },
+    get hasPosition() { return position !== null; },
+    get needsPositionRefresh() { return !position || Date.now() - position.updatedAt > 30 * 60 * 1000; },
+    setMode(value) {
+      if (!modes.includes(value)) return;
+      mode = value;
+      write(modeKey, mode);
+    },
+    setPosition(coords) {
+      position = coords ? {
+        coords: [coords.latitude, coords.longitude].map(value => Math.round(value * 10) / 10),
+        updatedAt: Date.now()
+      } : null;
+      write(positionKey, position && JSON.stringify(position));
+    },
+    apply(now = new Date()) {
+      const dark = mode === 'dark' || (mode !== 'light' &&
+        (mode === 'solar' && position ? afterSunset(now, position.coords) : scheme.matches));
+      if (dark) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      // Keep the upstream theme's early initializer in sync with the effective color.
+      const effective = dark ? 'dark' : 'light';
+      if (read(modeKey) !== mode) write(modeKey, mode);
+      if (read('theme') !== effective) write('theme', effective);
+      return dark;
+    }
+  };
+})(); window.etherTheme.apply();</script><script>(function selectHero(pools) {
+    function draw(entries) {
+      let roll = Math.random() * entries.reduce((sum, entry) => sum + entry.weight, 0);
+      return entries.find(entry => (roll -= entry.weight) < 0) || entries[entries.length - 1];
+    }
+    const day = draw(draw(pools.day).items), night = draw(draw(pools.night).items);
+    const dark = window.etherTheme.apply();
+    if (pools.intro === 'home') {
+      const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      let firstVisit = false;
+      try {
+        const key = 'ether-awakening-v1';
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, 'seen');
+          firstVisit = true;
+        }
+      } catch {}
+      if (reloaded || firstVisit) {
+        document.documentElement.dataset.etherIntro = 'full';
+        addEventListener('pageshow', event => {
+          if (event.persisted) delete document.documentElement.dataset.etherIntro;
+        });
+      }
+    } else if (pools.intro === 'short') {
+      document.documentElement.dataset.etherIntro = 'short';
+    }
+    window.etherHero = (isDark = dark) => {
+      if (matchMedia('(max-width:640px)').matches) {
+        return (isDark ? pools.phoneNight || night.mobile : pools.phoneDay || day.mobile);
+      }
+      return (isDark ? night : day).desktop;
+    };
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = window.etherHero();
+    document.head.append(link);
+  })({"day":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/light/mio-inner-hero-day.webp","mobile":"/assets/ether/mobile/mio-inner-hero-day-mobile.webp"}]}],"night":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/nuit/mio-inner-hero-night.webp","mobile":"/assets/ether/mobile/mio-inner-hero-night-mobile.webp"}]}],"phoneDay":null,"phoneNight":null,"intro":null})</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#222"><meta http-equiv="X-UA-COMPATIBLE" content="IE=edge,chrome=1"><meta name="renderer" content="webkit"><link rel="icon" type="image/ico" sizes="32x32" href="/assets/ether-icon.ico"><link rel="icon" type="image/svg+xml" href="/ether/brand/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/ether-touch.png"><link rel="alternate" href="/rss.xml" title="ÉTHER · 以太" type="application/rss+xml"><link rel="alternate" href="/atom.xml" title="ÉTHER · 以太" type="application/atom+xml"><link rel="alternate" type="application/json" title="ÉTHER · 以太" href="https://mousquetaire123.github.io/feed.json"><link rel="preconnect" href="https://s4.zstatic.net"><link rel="preconnect" href="https://at.alicdn.com"><link rel="modulepreload" href="/js/siteInit.js"><link rel="modulepreload" href="/js/nyx-player-YBKBM7JU.js"><link rel="modulepreload" href="/js/copy-tex-3WO4Z76C.js"><link rel="modulepreload" href="/js/post-UXDUNQN7.js"><link rel="modulepreload" href="/js/chunk-FPVJSUQ2.js"><link rel="modulepreload" href="/js/chunk-J3REPQYS.js"><link rel="stylesheet" href="/css/siteInit.css" media="none" onload="this.media='all'"><meta name="description" content="文字，留在世界的空白处。"><link rel="canonical" href="https://mousquetaire123.github.io/literature/sins/01/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第一章　傲慢">
+<meta property="og:url" content="https://mousquetaire123.github.io/literature/sins/01/index.html">
+<meta property="og:site_name" content="ÉTHER · 以太">
+<meta property="og:description" content="# 七原罪 # 第一章　傲慢 卢新来问我，市志第九册后面可不可以留他的名字。他在档案局做了三年临时工，整册路名表是他校的。发下来的初样上只有我的名字。 我说可以，顺手把校样转给他。红字里有两处是我添错的，我也指给他看。 你能发现我这两处错，足够你回去同你母亲说上一辈子。 卢新把纸转回来。他母亲清早在档案局门口扫落叶，遇见我就喊先生。她的扫帚坏过一次，我给她换了根把。第三天她又拿回去用原来那根，因为">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T01:56:21.006Z">
+<meta property="article:modified_time" content="2026-12-01T01:56:21.004Z">
+<meta property="article:author" content="夏樹ナツキ">
+<meta name="twitter:card" content="summary"><link rel="stylesheet" href="/css/post.css?v=0.5.4"><!-- 临时处理--><title>第一章　傲慢</title><meta name="generator" content="Hexo 8.1.2"><meta name="author" content="夏樹ナツキ"><link rel="stylesheet" href="/ether/theme.css"><link rel="stylesheet" href="/ether/icons.css"></head><body itemscope="" itemtype="http://schema.org/WebPage" class="literary"><a class="skip" href="#main">跳至正文</a><div id="loading" class="ether-loader" aria-hidden="true"><img width="52" height="52" alt="" src="/assets/ether/system/mio-loading.webp"><span>✧</span></div><div id="pagefind_mount"></div><div id="container"><header id="header" itemscope="" itemtype="http://schema.org/WPHeader"><div class="inner"><div id="brand"><div class="pjax"><h1 itemprop="name headline">七原罪</h1></div></div><nav id="nav" class="ether-centered-search"><div class="inner"><button class="toggle" type="button" aria-label="主导航" aria-controls="ether-menu" aria-expanded="false"><div class="lines" aria-hidden="true"><span class="line"></span><span class="line"></span><span class="line"></span></div></button><ul class="menu"><li class="item title"><a href="/" rel="start"><img alt="" width="36" height="36" src="/ether/brand/icon.svg"><span>ÉTHER</span></a></li></ul><ul class="right" id="rightNav"><li class="item theme">
+      <button type="button" class="theme-trigger" aria-label="外观设置" aria-expanded="false" aria-controls="ether-theme-options">
+        <i class="ic i-sun" aria-hidden="true"></i>
+      </button>
+      <div id="ether-theme-options" class="theme-options" role="group" aria-label="外观设置" hidden="">
+        <button type="button" data-theme-choice="light">日间</button>
+        <button type="button" data-theme-choice="dark">夜间</button>
+        <button type="button" data-theme-choice="system">跟随系统</button>
+        <button type="button" data-theme-choice="solar">按日出日落</button>
+        <p class="theme-status" role="status"></p>
+        <div class="mascot-option"><button type="button" class="mascot-toggle" aria-controls="ether-mascot" aria-pressed="false">美緒阅读助手 <span aria-hidden="true">关</span></button></div>
+      </div></li><li class="item search"><button type="button" class="open-search" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="ether-search-dialog"><i class="ic i-search" aria-hidden="true"></i><span class="search-label">搜索文章</span></button></li></ul></div></nav></div><div class="pjax ether-route-cover" id="imgs"><noscript><img alt="" src="/assets/ether/characters/mio/light/mio-inner-hero-day.webp"></noscript><img loading="eager" decoding="async" fetchpriority="high" alt=""><script>document.currentScript.previousElementSibling.src = window.etherHero()</script></div></header><div id="waves"><svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs><g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0"></use><use xlink:href="#gentle-wave" x="48" y="3"></use><use xlink:href="#gentle-wave" x="48" y="5"></use><use xlink:href="#gentle-wave" x="48" y="7"></use></g></svg></div><main id="content"><div class="inner"><div class="pjax" id="main" tabindex="-1"><div class="page wrap"><article class="post block" itemscope="itemscope" itemtype="http://schema.org/Article" data-pagefind-body="data-pagefind-body" lang="zh-CN"><link itemprop="mainEntityOfPage" href="https://mousquetaire123.github.io/literature/sins/01/index.html"><span hidden="hidden" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><meta itemprop="image" content="/assets/ether/characters/mio/avatar/mio-avatar.webp"><meta itemprop="name" content="夏樹ナツキ"><meta itemprop="description" content="言葉は、世界の余白に。, 文字，留在世界的空白处。"></span><span hidden="hidden" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization"><meta itemprop="name" content="ÉTHER · 以太"></span><div class="body md" itemprop="articleBody"><p><a class="reading-link" href="/literature/">返回文学书架</a></p><p class="reading-byline">夏樹ナツキ</p>
+<h2 id="第一章-傲慢"><a class="anchor" href="#第一章-傲慢">#</a> 第一章　傲慢</h2>
+<p>卢新来问我，市志第九册后面可不可以留他的名字。他在档案局做了三年临时工，整册路名表是他校的。发下来的初样上只有我的名字。</p>
+<p>我说可以，顺手把校样转给他。红字里有两处是我添错的，我也指给他看。</p>
+<p><em>你能发现我这两处错，足够你回去同你母亲说上一辈子。</em></p>
+<p>卢新把纸转回来。他母亲清早在档案局门口扫落叶，遇见我就喊先生。她的扫帚坏过一次，我给她换了根把。第三天她又拿回去用原来那根，因为新的太长，她扫不到石阶底下。</p>
+<p>“卢是上面一个卜。”他说，“名字我还是自己写吧。”</p>
+<p>我给了他红铅笔有尖的那头。他把名字写得很小，和我的排在一行。我请他再写一遍，写到一样大。他用了我搁在柜边的小刀，刮掉原来的字。纸被刮薄，背面已经见光。</p>
+<p>我年轻时在这所楼里排过铅字。父亲开过机器，一个指头的指甲长了三年都没长正。他教我印刷字上了纸人人一样高。这在字模上是真的。小学时我每次考第一，拿卷子回家，父亲把我第二名同学的错题也抄下来，让我给他讲讲那孩子怎么会错。我不晓得他怎么会错。我认为有些人生下来就是为了证明别人值得受教育。</p>
+<p>五十年那次水灾，档案局把我们七个人逐个带到一家空旅馆。我刚满三十，妻子在走道拿着我的外套。屋里两个人把纸立起来，各自写他们听见的话。我看见其中一张纸上有句我想过无数次的句子。</p>
+<p><em>让这些人的舌头烂掉。我的错，我自己会改。</em></p>
+<p>随后他们把三张椅子往后撤，每回撤半块地砖。到第十三块砖上，那个戴眼镜的男人继续看我，笔却放下了。一扇门也能办到同样的事。妻子在房间里替我把衬衣领口扣好，回家的路上问我，早晨她数错零钱那会儿，我是不是也这样想。她那天是第一次知道，我说“慢慢数”的时候，在等她懂得自己有多蠢。</p>
+<p>我们结了二十六年婚。她生病那几年，打盹时叫我念报，睡醒了先看我嘴巴动没动。她死于一场普通的肺病。火化那天傅棠抄回死亡证，上面写我妻子姓戚。有熟人见了，问她跟从前在报上见过的戚法官有亲没有。我妻子若还在，大概会问他们需不需要凑一门亲。</p>
+<p>九月十二日下雨。我拿两份市志过审手续去市议厅，门口的钟走到四点二十，南面的天底下突然有一条线亮了。那条线是低街的路灯，白天从来不开，只有下雨误触时才一起亮。紧接着灯一盏一盏没了。穿胶鞋的警员朝街尾走，他去开广播亭，手上拿的是议厅的钥匙。</p>
+<p>傅棠晚上在二仓找到我。街道送来一本门牌簿，低街的人去年换过号。值班员按顺序录，一栋屋子拆成三户时，往下全错两行。有人领到饭，有人被标作未归，还有一户人在渡口，登记上已经进了二仓。</p>
+<p>“陆贞。”傅棠指给我看，“她和她母亲住一起，后门重新钉的是三十六。”</p>
+<p>我说，这本上还是三十八，等把两本摊开再填。她走到门边叫陆贞。一个矮个子女人拖着一只绿漆箱子进来。她赶上了末班摆渡，箱子是空的，母亲坐在一号渡口，等她回来拿行李。</p>
+<p><em>她能干到哪里去？把老娘丢在水边，先带一口空箱子来。</em></p>
+<p>女人看着我。我把箱子提到桌下，问她老太太有什么显眼的穿戴。她答我，穿的是一件棉马甲，灯下看上去发白。她从箱沿剥下一小片绿漆，说那箱子是她丈夫上月打的，答应给城北的女儿送铺盖。她走的时候往里装了东西，船上有人求一块干布，她把里面掏光了。</p>
+<p>傅棠把她的地址叫值班员转给还在渡口的船。夜里带回来的老太太没穿棉马甲，她拿马甲包着脚，到了门口还在睡。陆贞把脸凑过去，等了一会儿才叫妈。我和傅棠把两本门牌簿对起来，隔一行压一块橡皮。我找到母亲生养我的那间屋子，当年用大字填在清册上，这些年都印作“废地一片”。我把原门牌抄在一张旧车票背面，又继续往下校。</p>
+<p>早上傅棠从对面买来煎饼。她把纸包搁在院墙上，我们一个在里面，一个在外面。墙头的碎瓦已经掉了，缺口露得出她的半只胳膊。</p>
+<p>“你今晚可以来家吃饭，”她说，“吃完就走。我要睡长觉。”</p>
+<p>我答应了。她绕回来，拿走贴着油的一半纸包，终于把肩膀放下来。</p>
+<p>二仓摆了七十三户的床。仓门的铁板关严时，我跟傅棠隔门听不见彼此的说话声。有时，铁板另一头的人会用手敲长长的一下。知道那人等什么，才好开门。开门以后，我脑子里尖利的话照样过去。傅棠给孩子办识字班，我给她做过许多张大字卡片。有时一堂课还没完，她便叫我到门外坐。我把字卡全留给她。第二天捡回来，孩子们用拇指把“我”字中间磨出了一点白。</p>
+<p>十五日卢新跑来找我，说有人拿了勘界图要把二仓后面的十三户删掉。图上画两条墨线，线里是当年修防洪墙征走的地方，区里替这些人另派了房。那几年粮店在低街搬过三次，水井坏了，重新挖，也都出来签过名。真住到派房里的没几个，十三户以外，连串有人就住在墨线当中。</p>
+<p>我们去哪里找那十三户，得问陆贞的母亲。老太太时醒时睡，醒来听不清儿女说话，把我叫成她侄子。我给她纸，她画一道线，在线中间标一处双开门。后面的住户进水前看得见两只门环。每一次巷口换锁，都得叫拄拐的修壶人把一只眼睛凑近了看。她比我早到汀城十二年。在她以前名单背面是空的。我问卢新要不要把图纸送回去，请区里派个人一同核看。</p>
+<p><em>这种人真可以做一辈子临时工。给他一张图就叫他去抄，谁坐着，谁就比他知道得多。</em></p>
+<p>卢新把他量的两段距离记在图背面，问我爸在印房的时候是临时工吗。我说刚进去是，手坏了留下印材料，算了三年半。我知道父亲在半夜听见水龙头出声，会站在那里动动不能弯的指头。母亲常用一张席子挡印房外墙的风。她的屋子恰好也有一处双开门，少半边，锁环从割坏的地方对着糙木头落下。我看卢新的图，找到了他量到一个地方又拐回来把原门牌加进去的那一截。</p>
+<p>区里第二天在核验线上剪三刀，把旧巷做成一张附图。卢新抄住户，我抄他用卷尺拉出来的数。图从上头退回，说临时工的名字应署经手栏，由有资格的负责。我在经手栏写自己的名字，下面是卢新。原来那一处既有他印上去的黑指纹，我不擦，连同后来每多出来的一条线一起给人看。陆贞的母亲又问她侄子来了没有。她最后摸到我们画门环的地方，说那边一块葱地叫人铺了路，路边新栽过一棵树，开闸那天已经断了。她问我，死树在这里要怎么记。</p>
+<p>我照她的话写，在本册的“地物”栏另开一行。从前这种表没有一行记树。好几个人围着看她在图上认地方，我半天就替她找一个实在问到了的字。她累了，我问改日再来，她把自己披的马甲挂到图柜上，准备下一次来穿。</p>
+<p>十七日下午，城里派人通知，二仓最晚开到九月底。有人问，如果愿意回自己家呢。送通知的人说那是各家自己的事，公家有一批床位在东馆地下，届时看床位。送完他问我有没有红墨水。他擦了擦眼镜，说有红墨水就可以直接盖章给大家了。</p>
+<p>上会以前，唐禾把一叠煤票代领单抱到我的校录桌。每页左面写事由，右面是门牌、名姓和签字，叠起来是齐的。曾经有一份折角的纸找不见，我替她校过页次。她从最后一页抽出一张，数给我看，六十一。</p>
+<p>我给女儿教过，半张纸有半张纸的用处。只存右面，下次遇到同名，还得把门牌找回来。那天下午我把左面用白纸盖住，先看地址，再看签名。名字无须校改。一个人的字刚写得像一个字，就有可能在另一处被当作另一件事。</p>
+<p>远处的报社每天晚八点动机。过了八点，首都的一个早上就定了。有一阵子报纸每半个月登一次我们七人的话，问我本人时我告诉记者，他手里的句子没有下半截。他把那句也写了下来。刊出时，下半截还是没有。我买了两份，一份寄给妻子的姐姐，另一份拿到印字间垫机器，整张纸就这么用掉了。</p>
+<p>我在一张空白校样上写道：“下列六十一户经逐户确认，自愿续居二仓，并委托七名署名人据此向市当局陈情。”</p>
+<p>沈铎坐在我左手边。<em>纸、字、他们以后挣到的钱。都是我的。</em> 他拿起一张看了好一会儿。</p>
+<p>“逐户确认过什么？”他问。</p>
+<p>“这句话说的那件事，”我告诉他，“没人确认过。”</p>
+<p>我知道那六十一户肯把过冬用的煤托我们领。带着这项委托到市里去，办事的人只会问煤领完没有。我想让他们接过这一页，看完我写的那句话，再决定要不要叫我出去。</p>
+<p><em>我倒想看看，有了这六十一个名字，谁还把我当成报纸上那半句话。</em></p>
+<p>沈铎没说他听见了什么。他让我把钢笔挪开一点。他从上衣里取出一只袖珍算盘，用它压住那一页。细木框里有一颗珠子压过了红漆的界。</p>
+<nav class="chapter-links" aria-label="作品章节"><span aria-disabled="true">上一章</span><a href="/literature/sins/" title="七原罪">目录</a><a href="/literature/sins/02/" title="第二章　嫉妒" rel="next">下一章</a></nav></div><footer><div class="meta"></div></footer></article></div><div class="wrap" id="comments"></div></div><div id="sidebar"><div class="inner"><div class="panels"><div class="inner"><div class="contents panel pjax" data-title="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%83%E5%8E%9F%E7%BD%AA"><span class="toc-number">1.</span> <span class="toc-text"> 七原罪</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E7%AB%A0-%E5%82%B2%E6%85%A2"><span class="toc-number">1.1.</span> <span class="toc-text"> 第一章　傲慢</span></a></li></ol></li></ol></div><div class="related panel pjax" data-title="系列文章"></div><div class="overview panel" data-title="站点概览"><div class="author" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><img class="image" loading="lazy" decoding="async" itemprop="image" alt="美緒" src="/assets/ether/characters/mio/avatar/mio-avatar.webp"><p class="name" itemprop="name">夏樹ナツキ</p><div class="description" itemprop="description">文字，留在世界的空白处。</div></div><nav class="state"><div class="item posts"><a href="/archives/"><span class="count">3</span><span class="name">文章</span></a></div></nav><div class="social"><a target="_blank" rel="noopener" href="https://github.com/mousquetaire123" class="item github" title="https://github.com/mousquetaire123" aria-label="GitHub"><i class="ic i-github"></i></a></div><div class="menu"><li class="item"><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a></li><li class="item"><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a></li><li class="item"><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a></li><li class="item"><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></li></div></div></div></div><ul id="quick"><li class="prev pjax"></li><li class="up"><i class="ic i-arrow-up"></i></li><li class="down"><i class="ic i-arrow-down"></i></li><li class="next pjax"></li><li class="percent"></li></ul></div></div><div class="dimmer"></div></div><div id="player"></div></main><footer id="footer"><div class="inner"><div class="widgets"></div><div class="status"><div class="copyright">© 2022 -<span itemprop="copyrightYear">2026</span><span class="with-love"><i class="ic i-star"></i></span><span class="author" itemprop="copyrightHolder">夏樹ナツキ @ ÉTHER · 以太</span></div><div class="count"><span class="post-meta-item-icon"><i class="ic i-chart-area"></i></span><span title="站点总字数">5k 字</span><span class="post-meta-divider"> | </span><span class="post-meta-item-icon"><i class="ic i-coffee"></i></span><span title="站点阅读时长">5 分钟</span></div><div class="powered-by">基于 <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a> &amp; Theme.<a target="_blank" rel="noopener" href="https://github.com/theme-shoka-x/hexo-theme-shokaX/">ShokaX</a></div></div></div></footer></div><script data-config="" type="text/javascript">var LOCAL = {
+    ispost: false,
+    path: `literature/sins/01/`,
+    favicon: {
+        show: `（●´3｀●）やれやれだぜ`,
+        hide: `(´Д｀)大変だ！`
+    },
+    search: {
+        placeholder: "文章搜索",
+        empty: "关于 「 ${query} 」，什么也没搜到",
+        stats: "${time} ms 内找到 ${hits} 条结果"
+    },
+    nocopy: "false",
+    copyright: `复制成功，转载请遵守 <i class="ic i-creative-commons"></i> 协议。`,
+    copy_tex: false,
+    katex: false,
+    mermaid: false,
+    audio: undefined,
+    nocopy: false,
+    outime: true,
+    template: `<div class="note warning"><p><span class="label warning">文章时效性提示</span><br>这是一篇发布于 {{publish}} 天前，最后一次更新在 {{updated}} 天前的文章，部分信息可能已经发生改变，请注意甄别。</p></div>`,
+    quiz: {
+        choice: `单选题`,
+        multiple: `多选题`,
+        true_false: `判断题`,
+        essay: `问答题`,
+        gap_fill: `填空题`,
+        mistake: `错题备注`
+    }
+};
+</script><script src="/js/siteInit.js?v=0.5.4" type="module" fetchpriority="high" defer=""></script><script defer="" src="/ether/site.js"></script>
+        <div id="ether-mascot" class="ether-mascot" hidden="" data-default="off">
+          <button class="mascot-trigger" type="button" aria-label="和美緒互动" aria-expanded="false" aria-controls="ether-mascot-panel">
+            <img alt="" decoding="async" data-src="/assets/ether/characters/mio/portraits/mio-mascot.webp">
+          </button>
+          <section id="ether-mascot-panel" class="mascot-panel" aria-label="美緒的阅读助手" hidden="">
+            <div class="mascot-heading">
+              <a class="mascot-profile" href="/about/mio/">美緒</a>
+              <button class="mascot-close" type="button" aria-label="收起对话框">×</button>
+            </div>
+            <p class="mascot-line">今天想读点什么？</p>
+            <div class="mascot-actions">
+              <button class="mascot-search" type="button">搜索文章</button>
+              <a class="mascot-literature" href="/literature/">文学书架</a>
+              <button class="mascot-top" type="button">回到顶部</button>
+            </div>
+          </section>
+        </div><dialog class="ether-drawer" id="ether-menu" aria-labelledby="ether-menu-title"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="ether-menu-title">主导航</h2><nav><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></nav></dialog><dialog class="ether-search" id="ether-search-dialog" aria-labelledby="search-title" data-index="/ether/articles.json"><form method="dialog"><button aria-label="关闭搜索">×</button></form><h2 id="search-title">搜索文章</h2><input type="search" aria-label="标题或正文" placeholder="输入文章标题或正文" autofocus=""><p role="status"></p><ul></ul></dialog></body></html>

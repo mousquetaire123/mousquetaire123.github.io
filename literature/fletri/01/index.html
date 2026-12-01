@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="zh-CN"><head><script>window.etherTheme = (function createEtherTheme() {
+  const modeKey = 'ether-theme-mode';
+  const positionKey = 'ether-solar-position';
+  const modes = ['light', 'dark', 'system', 'solar'];
+  const scheme = matchMedia('(prefers-color-scheme:dark)');
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function write(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {}
+  }
+  function storedPosition() {
+    try {
+      const value = JSON.parse(read(positionKey));
+      const coords = value?.coords;
+      if (Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+        Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180 && Number.isFinite(value.updatedAt)) return value;
+    } catch {}
+    return null;
+  }
+  // NOAA fractional-year equations. Compare solar elevation to the standard
+  // sunrise/sunset threshold, using UTC and geographic longitude directly.
+  function afterSunset(now, [latitude, longitude]) {
+    const year = now.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const day = Math.floor((now.getTime() - start) / 86400000);
+    const days = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    const g = 2 * Math.PI / days * (day + minutes / 1440 - .5);
+    const {sin, cos} = Math;
+    const equation = 229.18 * (.000075 + .001868 * cos(g) - .032077 * sin(g)
+      - .014615 * cos(2 * g) - .040849 * sin(2 * g));
+    const declination = .006918 - .399912 * cos(g) + .070257 * sin(g)
+      - .006758 * cos(2 * g) + .000907 * sin(2 * g)
+      - .002697 * cos(3 * g) + .00148 * sin(3 * g);
+    const rad = Math.PI / 180;
+    const hourAngle = ((minutes + equation + 4 * longitude) / 4 - 180) * rad;
+    const lat = latitude * rad;
+    const sinAltitude = sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle);
+    return sinAltitude < sin(-.833 * rad);
+  }
+  const savedMode = read(modeKey);
+  const legacy = read('theme');
+  let mode = modes.includes(savedMode) ? savedMode : (legacy === 'dark' || legacy === 'light' ? legacy : 'system');
+  let position = storedPosition();
+  return {
+    get mode() { return mode; },
+    get hasPosition() { return position !== null; },
+    get needsPositionRefresh() { return !position || Date.now() - position.updatedAt > 30 * 60 * 1000; },
+    setMode(value) {
+      if (!modes.includes(value)) return;
+      mode = value;
+      write(modeKey, mode);
+    },
+    setPosition(coords) {
+      position = coords ? {
+        coords: [coords.latitude, coords.longitude].map(value => Math.round(value * 10) / 10),
+        updatedAt: Date.now()
+      } : null;
+      write(positionKey, position && JSON.stringify(position));
+    },
+    apply(now = new Date()) {
+      const dark = mode === 'dark' || (mode !== 'light' &&
+        (mode === 'solar' && position ? afterSunset(now, position.coords) : scheme.matches));
+      if (dark) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      // Keep the upstream theme's early initializer in sync with the effective color.
+      const effective = dark ? 'dark' : 'light';
+      if (read(modeKey) !== mode) write(modeKey, mode);
+      if (read('theme') !== effective) write('theme', effective);
+      return dark;
+    }
+  };
+})(); window.etherTheme.apply();</script><script>(function selectHero(pools) {
+    function draw(entries) {
+      let roll = Math.random() * entries.reduce((sum, entry) => sum + entry.weight, 0);
+      return entries.find(entry => (roll -= entry.weight) < 0) || entries[entries.length - 1];
+    }
+    const day = draw(draw(pools.day).items), night = draw(draw(pools.night).items);
+    const dark = window.etherTheme.apply();
+    if (pools.intro === 'home') {
+      const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      let firstVisit = false;
+      try {
+        const key = 'ether-awakening-v1';
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, 'seen');
+          firstVisit = true;
+        }
+      } catch {}
+      if (reloaded || firstVisit) {
+        document.documentElement.dataset.etherIntro = 'full';
+        addEventListener('pageshow', event => {
+          if (event.persisted) delete document.documentElement.dataset.etherIntro;
+        });
+      }
+    } else if (pools.intro === 'short') {
+      document.documentElement.dataset.etherIntro = 'short';
+    }
+    window.etherHero = (isDark = dark) => {
+      if (matchMedia('(max-width:640px)').matches) {
+        return (isDark ? pools.phoneNight || night.mobile : pools.phoneDay || day.mobile);
+      }
+      return (isDark ? night : day).desktop;
+    };
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = window.etherHero();
+    document.head.append(link);
+  })({"day":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/light/mio-inner-hero-day.webp","mobile":"/assets/ether/mobile/mio-inner-hero-day-mobile.webp"}]}],"night":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/nuit/mio-inner-hero-night.webp","mobile":"/assets/ether/mobile/mio-inner-hero-night-mobile.webp"}]}],"phoneDay":null,"phoneNight":null,"intro":null})</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#222"><meta http-equiv="X-UA-COMPATIBLE" content="IE=edge,chrome=1"><meta name="renderer" content="webkit"><link rel="icon" type="image/ico" sizes="32x32" href="/assets/ether-icon.ico"><link rel="icon" type="image/svg+xml" href="/ether/brand/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/ether-touch.png"><link rel="alternate" href="/rss.xml" title="ÉTHER · 以太" type="application/rss+xml"><link rel="alternate" href="/atom.xml" title="ÉTHER · 以太" type="application/atom+xml"><link rel="alternate" type="application/json" title="ÉTHER · 以太" href="https://mousquetaire123.github.io/feed.json"><link rel="preconnect" href="https://s4.zstatic.net"><link rel="preconnect" href="https://at.alicdn.com"><link rel="modulepreload" href="/js/siteInit.js"><link rel="modulepreload" href="/js/nyx-player-YBKBM7JU.js"><link rel="modulepreload" href="/js/copy-tex-3WO4Z76C.js"><link rel="modulepreload" href="/js/post-UXDUNQN7.js"><link rel="modulepreload" href="/js/chunk-FPVJSUQ2.js"><link rel="modulepreload" href="/js/chunk-J3REPQYS.js"><link rel="stylesheet" href="/css/siteInit.css" media="none" onload="this.media='all'"><meta name="description" content="文字，留在世界的空白处。"><link rel="canonical" href="https://mousquetaire123.github.io/literature/fletri/01/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第一章　十八岁">
+<meta property="og:url" content="https://mousquetaire123.github.io/literature/fletri/01/index.html">
+<meta property="og:site_name" content="ÉTHER · 以太">
+<meta property="og:description" content="# 《枯萎》 # 第一章　十八岁 埃莉丝十八岁的时候，已经会把蛋糕切成真正相等的四份。她沿着直径下刀，把盘子转半圈，再检查一遍。吕克的母亲说随便切就行，她还是低下头，把偏出去的那一点奶油拨了回来。 “今天他过生日，”她说，“我可不想听他说我拿了最大的。” 吕克把四只盘子递过去。 “我什么时候说过？” “去年。” 他想了一会儿，记起来了。去年拿到最大那块的人其实是他。他当时光顾着看别人盘子里的，吃到">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T01:56:20.946Z">
+<meta property="article:modified_time" content="2026-12-01T01:56:20.946Z">
+<meta property="article:author" content="夏樹ナツキ">
+<meta name="twitter:card" content="summary"><link rel="stylesheet" href="/css/post.css?v=0.5.4"><!-- 临时处理--><title>第一章　十八岁</title><meta name="generator" content="Hexo 8.1.2"><meta name="author" content="夏樹ナツキ"><link rel="stylesheet" href="/ether/theme.css"><link rel="stylesheet" href="/ether/icons.css"></head><body itemscope="" itemtype="http://schema.org/WebPage" class="literary"><a class="skip" href="#main">跳至正文</a><div id="loading" class="ether-loader" aria-hidden="true"><img width="52" height="52" alt="" src="/assets/ether/system/mio-loading.webp"><span>✧</span></div><div id="pagefind_mount"></div><div id="container"><header id="header" itemscope="" itemtype="http://schema.org/WPHeader"><div class="inner"><div id="brand"><div class="pjax"><h1 itemprop="name headline">枯萎</h1></div></div><nav id="nav" class="ether-centered-search"><div class="inner"><button class="toggle" type="button" aria-label="主导航" aria-controls="ether-menu" aria-expanded="false"><div class="lines" aria-hidden="true"><span class="line"></span><span class="line"></span><span class="line"></span></div></button><ul class="menu"><li class="item title"><a href="/" rel="start"><img alt="" width="36" height="36" src="/ether/brand/icon.svg"><span>ÉTHER</span></a></li></ul><ul class="right" id="rightNav"><li class="item theme">
+      <button type="button" class="theme-trigger" aria-label="外观设置" aria-expanded="false" aria-controls="ether-theme-options">
+        <i class="ic i-sun" aria-hidden="true"></i>
+      </button>
+      <div id="ether-theme-options" class="theme-options" role="group" aria-label="外观设置" hidden="">
+        <button type="button" data-theme-choice="light">日间</button>
+        <button type="button" data-theme-choice="dark">夜间</button>
+        <button type="button" data-theme-choice="system">跟随系统</button>
+        <button type="button" data-theme-choice="solar">按日出日落</button>
+        <p class="theme-status" role="status"></p>
+        <div class="mascot-option"><button type="button" class="mascot-toggle" aria-controls="ether-mascot" aria-pressed="false">美緒阅读助手 <span aria-hidden="true">关</span></button></div>
+      </div></li><li class="item search"><button type="button" class="open-search" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="ether-search-dialog"><i class="ic i-search" aria-hidden="true"></i><span class="search-label">搜索文章</span></button></li></ul></div></nav></div><div class="pjax ether-route-cover" id="imgs"><noscript><img alt="" src="/assets/ether/characters/mio/light/mio-inner-hero-day.webp"></noscript><img loading="eager" decoding="async" fetchpriority="high" alt=""><script>document.currentScript.previousElementSibling.src = window.etherHero()</script></div></header><div id="waves"><svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs><g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0"></use><use xlink:href="#gentle-wave" x="48" y="3"></use><use xlink:href="#gentle-wave" x="48" y="5"></use><use xlink:href="#gentle-wave" x="48" y="7"></use></g></svg></div><main id="content"><div class="inner"><div class="pjax" id="main" tabindex="-1"><div class="page wrap"><article class="post block" itemscope="itemscope" itemtype="http://schema.org/Article" data-pagefind-body="data-pagefind-body" lang="zh-CN"><link itemprop="mainEntityOfPage" href="https://mousquetaire123.github.io/literature/fletri/01/index.html"><span hidden="hidden" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><meta itemprop="image" content="/assets/ether/characters/mio/avatar/mio-avatar.webp"><meta itemprop="name" content="夏樹ナツキ"><meta itemprop="description" content="言葉は、世界の余白に。, 文字，留在世界的空白处。"></span><span hidden="hidden" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization"><meta itemprop="name" content="ÉTHER · 以太"></span><div class="body md" itemprop="articleBody"><p><a class="reading-link" href="/literature/">返回文学书架</a></p><p class="reading-byline">夏樹ナツキ</p>
+<h2 id="第一章-十八岁"><a class="anchor" href="#第一章-十八岁">#</a> 第一章　十八岁</h2>
+<p>埃莉丝十八岁的时候，已经会把蛋糕切成真正相等的四份。她沿着直径下刀，把盘子转半圈，再检查一遍。吕克的母亲说随便切就行，她还是低下头，把偏出去的那一点奶油拨了回来。</p>
+<p>“今天他过生日，”她说，“我可不想听他说我拿了最大的。”</p>
+<p>吕克把四只盘子递过去。</p>
+<p>“我什么时候说过？”</p>
+<p>“去年。”</p>
+<p>他想了一会儿，记起来了。去年拿到最大那块的人其实是他。他当时光顾着看别人盘子里的，吃到一半才发现自己的还剩很多。</p>
+<p>午饭拖得太久，谁也没能吃完。父亲照例说放着，等晚一点再吃。母亲起身收盘子的时候，他却又从自己那一份上挖走了一勺。</p>
+<p>那天下午，吕克记得最清楚的就是这些。后来有人问起当时有没有停电，窗外有没有强光，埃莉丝在出事前是否说过头痛，他都得想很久。唯独那一小截被拨回去的奶油，他连它黏在刀的哪一面都记得。</p>
+<p>埃莉丝坐在他右手边。他侧过脸时，她正用指腹接桌沿的一点碎屑，免得它落到裙子上。</p>
+<p>他先看见她指甲上的颜色退了。</p>
+<p>那是一瞬间的事。他以为自己眼前发黑，眨了一下。她的手还搁在桌沿，手背上的皮肤却已经向骨头收紧。她没有来得及把碎屑接住。那一点褐色落到裙上时，他已经看不出褐色了。</p>
+<p>她从椅子上滑下去。</p>
+<p>吕克跪下，托住她的头。他叫了她一声，手指碰到她耳后那一小块皮肤。他以前碰过那里，冬天刚从外面进屋，她的耳朵总是凉的，再往下一点就是暖的。这一次，他摸到一层干燥的褶皱。他的手太大，几乎把她半边脸盖住了。</p>
+<p>接着，他的下巴深处疼了一下。</p>
+<p>他下意识地用舌尖抵住左边的臼齿。牙是好的。可那阵疼带着一种拖了许多天的疲惫，好像他已经用另一边嚼了整整一个星期，夜里还醒过几次。紧跟着，左膝擦破后淋上热水的刺痛也来了。他的膝盖正隔着裤子抵在地板上，没有伤口。</p>
+<p>母亲听见椅子倒地，从厨房赶了过来。</p>
+<p>“吕克，让我看看。”</p>
+<p>他照做了。他一辈子都听惯了这句话。小时候手指被纸划破，或是磕坏了膝盖，母亲说让她看看，他就把手伸出去，把裤脚卷起来。这一次他抬起头，好让她知道自己听见了。</p>
+<p>母亲的手刚扶住门框，人便倒了下来。</p>
+<p>父亲在他背后喊妻子的名字。吕克回头。</p>
+<p>后来，他无数次想过，假如父亲那时站在厨房里，假如自己能迟一点回头，哪怕只迟几秒，父亲是否能活下来。当时他只做了一个人听见身后有人喊叫时会做的事。</p>
+<p>屋里静了。</p>
+<p>他仍然跪着。三个人倒下去的地方都不一样，他一时竟觉得应当先把他们挪到一处。他得求救，得告诉什么人这里出了事。他摸到自己的手机，屏幕亮起来，紧急呼叫的字样是灰的，电量也是灰的。他看了好几秒，才发现显示电量的小框原本应该是绿的。</p>
+<p>接线员请他报地址。他说了。</p>
+<p>“有几个人需要帮助？”</p>
+<p>“三个。”</p>
+<p>“他们有呼吸吗？”</p>
+<p>他把手指放到埃莉丝的鼻下。等了一会儿，他怕自己做得不对，又把脸凑过去。他闻到了蛋糕里很淡的柠檬味。</p>
+<p>“她没有。”</p>
+<p>“另外两个人呢？”</p>
+<p>他朝厨房爬了两步，突然停住。窗台上养着一盆罗勒。午饭前，母亲掐了两片叶子，嫌少，又回来掐了一片。现在，靠窗的几茎垂下来，叶片全都卷了边。花盆的另一半被打开的橱柜门挡住了。</p>
+<p>接线员又问了一次。他没能再往前爬。只要挪过柜门，他就得重新看见母亲扶过的门框，再低一点，就是她的脸。</p>
+<p>“我不想再看了。”他对接线员说。</p>
+<p>吕克闭上眼睛。</p>
+<p>“有人在来吗？”</p>
+<p>“已经派人过去了。你能把门打开吗？”</p>
+<p>他扶着墙站起来。刚才只有几步的路变得很远。胸口压着沉重而熟悉的恐惧，可他从没在这间屋子里怕成这样。他想吐，右肩疼得抬不起来，脚踝里像留着一道愈合了多年的旧伤。等他摸到门锁，那阵牙痛又回来了。</p>
+<p>锁舌弹开。他没有拉门。</p>
+<p>“门开了。”他说，“请告诉他们，我闭着眼睛。”</p>
+<p>对方大概以为他快要昏倒，让他原地坐下，把电话留在身边。他听话地坐了。地砖隔着衣服很凉。楼下有人上楼，钥匙撞在扶手上，又走过了这一层。过了一会儿，他听到远处的 sirène。平时在屋里，关着窗只听得见很细的一线，今天他才知道，救护车转进他们这条街以前，声音会被前排楼房挡住，短短地断一下。</p>
+<p>他摸到挂在门边的一条围巾，缠住眼睛，在脑后打了结。这样，等他们把人从他身边抬走，他就不用看了。</p>
+<p>救护人员进门后，第一个蹲下来看他。有人握住他的手腕计数，有人跨过他的腿走向餐桌。他等着他们问屋里发生了什么，先听见的却是一句很普通的话。</p>
+<p>“你叫什么名字？多大了？”</p>
+<p>“吕克·莫罗。”</p>
+<p>他停了一下。今天以前，这个问题的两个答案，他已经连在一起说了整整一年。</p>
+<p>“十八。今天刚满。”</p>
+<p>对方记下了。他听见纸翻过去。过了一阵，厨房那边有人低声报了时间。接着是第二次，第三次。三个时间相隔得很近，全在救护车进门以后。</p>
+<p>“时间不对。”吕克说。</p>
+<p>握着他手腕的人问他什么时间不对。</p>
+<p>他想说，埃莉丝掉下去的时候他们还没来，母亲倒在门边，父亲在她后面。他甚至想把三个人的次序再讲一遍。可他不知道当时究竟是几点。那一刻他也没有看钟。</p>
+<p>“第一个是埃莉丝。”他最后说。</p>
+<p>有人在他身旁停了停，回答：“好，我记下了。”</p>
+<p>他不知道那个人有没有写。围巾贴着眼皮，他不敢看。</p>
+<nav class="chapter-links" aria-label="作品章节"><a href="/literature/fletri/00/" title="第零章　十七岁" rel="prev">上一章</a><a href="/literature/fletri/" title="枯萎">目录</a><a href="/literature/fletri/02/" title="第二章　来电" rel="next">下一章</a></nav></div><footer><div class="meta"></div></footer></article></div><div class="wrap" id="comments"></div></div><div id="sidebar"><div class="inner"><div class="panels"><div class="inner"><div class="contents panel pjax" data-title="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%AF%E8%90%8E"><span class="toc-number">1.</span> <span class="toc-text"> 《枯萎》</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E7%AB%A0-%E5%8D%81%E5%85%AB%E5%B2%81"><span class="toc-number">1.1.</span> <span class="toc-text"> 第一章　十八岁</span></a></li></ol></li></ol></div><div class="related panel pjax" data-title="系列文章"></div><div class="overview panel" data-title="站点概览"><div class="author" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><img class="image" loading="lazy" decoding="async" itemprop="image" alt="美緒" src="/assets/ether/characters/mio/avatar/mio-avatar.webp"><p class="name" itemprop="name">夏樹ナツキ</p><div class="description" itemprop="description">文字，留在世界的空白处。</div></div><nav class="state"><div class="item posts"><a href="/archives/"><span class="count">3</span><span class="name">文章</span></a></div></nav><div class="social"><a target="_blank" rel="noopener" href="https://github.com/mousquetaire123" class="item github" title="https://github.com/mousquetaire123" aria-label="GitHub"><i class="ic i-github"></i></a></div><div class="menu"><li class="item"><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a></li><li class="item"><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a></li><li class="item"><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a></li><li class="item"><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></li></div></div></div></div><ul id="quick"><li class="prev pjax"></li><li class="up"><i class="ic i-arrow-up"></i></li><li class="down"><i class="ic i-arrow-down"></i></li><li class="next pjax"></li><li class="percent"></li></ul></div></div><div class="dimmer"></div></div><div id="player"></div></main><footer id="footer"><div class="inner"><div class="widgets"></div><div class="status"><div class="copyright">© 2022 -<span itemprop="copyrightYear">2026</span><span class="with-love"><i class="ic i-star"></i></span><span class="author" itemprop="copyrightHolder">夏樹ナツキ @ ÉTHER · 以太</span></div><div class="count"><span class="post-meta-item-icon"><i class="ic i-chart-area"></i></span><span title="站点总字数">5k 字</span><span class="post-meta-divider"> | </span><span class="post-meta-item-icon"><i class="ic i-coffee"></i></span><span title="站点阅读时长">5 分钟</span></div><div class="powered-by">基于 <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a> &amp; Theme.<a target="_blank" rel="noopener" href="https://github.com/theme-shoka-x/hexo-theme-shokaX/">ShokaX</a></div></div></div></footer></div><script data-config="" type="text/javascript">var LOCAL = {
+    ispost: false,
+    path: `literature/fletri/01/`,
+    favicon: {
+        show: `（●´3｀●）やれやれだぜ`,
+        hide: `(´Д｀)大変だ！`
+    },
+    search: {
+        placeholder: "文章搜索",
+        empty: "关于 「 ${query} 」，什么也没搜到",
+        stats: "${time} ms 内找到 ${hits} 条结果"
+    },
+    nocopy: "false",
+    copyright: `复制成功，转载请遵守 <i class="ic i-creative-commons"></i> 协议。`,
+    copy_tex: false,
+    katex: false,
+    mermaid: false,
+    audio: undefined,
+    nocopy: false,
+    outime: true,
+    template: `<div class="note warning"><p><span class="label warning">文章时效性提示</span><br>这是一篇发布于 {{publish}} 天前，最后一次更新在 {{updated}} 天前的文章，部分信息可能已经发生改变，请注意甄别。</p></div>`,
+    quiz: {
+        choice: `单选题`,
+        multiple: `多选题`,
+        true_false: `判断题`,
+        essay: `问答题`,
+        gap_fill: `填空题`,
+        mistake: `错题备注`
+    }
+};
+</script><script src="/js/siteInit.js?v=0.5.4" type="module" fetchpriority="high" defer=""></script><script defer="" src="/ether/site.js"></script>
+        <div id="ether-mascot" class="ether-mascot" hidden="" data-default="off">
+          <button class="mascot-trigger" type="button" aria-label="和美緒互动" aria-expanded="false" aria-controls="ether-mascot-panel">
+            <img alt="" decoding="async" data-src="/assets/ether/characters/mio/portraits/mio-mascot.webp">
+          </button>
+          <section id="ether-mascot-panel" class="mascot-panel" aria-label="美緒的阅读助手" hidden="">
+            <div class="mascot-heading">
+              <a class="mascot-profile" href="/about/mio/">美緒</a>
+              <button class="mascot-close" type="button" aria-label="收起对话框">×</button>
+            </div>
+            <p class="mascot-line">今天想读点什么？</p>
+            <div class="mascot-actions">
+              <button class="mascot-search" type="button">搜索文章</button>
+              <a class="mascot-literature" href="/literature/">文学书架</a>
+              <button class="mascot-top" type="button">回到顶部</button>
+            </div>
+          </section>
+        </div><dialog class="ether-drawer" id="ether-menu" aria-labelledby="ether-menu-title"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="ether-menu-title">主导航</h2><nav><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></nav></dialog><dialog class="ether-search" id="ether-search-dialog" aria-labelledby="search-title" data-index="/ether/articles.json"><form method="dialog"><button aria-label="关闭搜索">×</button></form><h2 id="search-title">搜索文章</h2><input type="search" aria-label="标题或正文" placeholder="输入文章标题或正文" autofocus=""><p role="status"></p><ul></ul></dialog></body></html>

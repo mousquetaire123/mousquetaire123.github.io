@@ -1,0 +1,496 @@
+<!DOCTYPE html><html lang="zh-CN"><head><script>window.etherTheme = (function createEtherTheme() {
+  const modeKey = 'ether-theme-mode';
+  const positionKey = 'ether-solar-position';
+  const modes = ['light', 'dark', 'system', 'solar'];
+  const scheme = matchMedia('(prefers-color-scheme:dark)');
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function write(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {}
+  }
+  function storedPosition() {
+    try {
+      const value = JSON.parse(read(positionKey));
+      const coords = value?.coords;
+      if (Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+        Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180 && Number.isFinite(value.updatedAt)) return value;
+    } catch {}
+    return null;
+  }
+  // NOAA fractional-year equations. Compare solar elevation to the standard
+  // sunrise/sunset threshold, using UTC and geographic longitude directly.
+  function afterSunset(now, [latitude, longitude]) {
+    const year = now.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const day = Math.floor((now.getTime() - start) / 86400000);
+    const days = (Date.UTC(year + 1, 0, 1) - start) / 86400000;
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    const g = 2 * Math.PI / days * (day + minutes / 1440 - .5);
+    const {sin, cos} = Math;
+    const equation = 229.18 * (.000075 + .001868 * cos(g) - .032077 * sin(g)
+      - .014615 * cos(2 * g) - .040849 * sin(2 * g));
+    const declination = .006918 - .399912 * cos(g) + .070257 * sin(g)
+      - .006758 * cos(2 * g) + .000907 * sin(2 * g)
+      - .002697 * cos(3 * g) + .00148 * sin(3 * g);
+    const rad = Math.PI / 180;
+    const hourAngle = ((minutes + equation + 4 * longitude) / 4 - 180) * rad;
+    const lat = latitude * rad;
+    const sinAltitude = sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle);
+    return sinAltitude < sin(-.833 * rad);
+  }
+  const savedMode = read(modeKey);
+  const legacy = read('theme');
+  let mode = modes.includes(savedMode) ? savedMode : (legacy === 'dark' || legacy === 'light' ? legacy : 'system');
+  let position = storedPosition();
+  return {
+    get mode() { return mode; },
+    get hasPosition() { return position !== null; },
+    get needsPositionRefresh() { return !position || Date.now() - position.updatedAt > 30 * 60 * 1000; },
+    setMode(value) {
+      if (!modes.includes(value)) return;
+      mode = value;
+      write(modeKey, mode);
+    },
+    setPosition(coords) {
+      position = coords ? {
+        coords: [coords.latitude, coords.longitude].map(value => Math.round(value * 10) / 10),
+        updatedAt: Date.now()
+      } : null;
+      write(positionKey, position && JSON.stringify(position));
+    },
+    apply(now = new Date()) {
+      const dark = mode === 'dark' || (mode !== 'light' &&
+        (mode === 'solar' && position ? afterSunset(now, position.coords) : scheme.matches));
+      if (dark) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      // Keep the upstream theme's early initializer in sync with the effective color.
+      const effective = dark ? 'dark' : 'light';
+      if (read(modeKey) !== mode) write(modeKey, mode);
+      if (read('theme') !== effective) write('theme', effective);
+      return dark;
+    }
+  };
+})(); window.etherTheme.apply();</script><script>(function selectHero(pools) {
+    function draw(entries) {
+      let roll = Math.random() * entries.reduce((sum, entry) => sum + entry.weight, 0);
+      return entries.find(entry => (roll -= entry.weight) < 0) || entries[entries.length - 1];
+    }
+    const day = draw(draw(pools.day).items), night = draw(draw(pools.night).items);
+    const dark = window.etherTheme.apply();
+    if (pools.intro === 'home') {
+      const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      let firstVisit = false;
+      try {
+        const key = 'ether-awakening-v1';
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, 'seen');
+          firstVisit = true;
+        }
+      } catch {}
+      if (reloaded || firstVisit) {
+        document.documentElement.dataset.etherIntro = 'full';
+        addEventListener('pageshow', event => {
+          if (event.persisted) delete document.documentElement.dataset.etherIntro;
+        });
+      }
+    } else if (pools.intro === 'short') {
+      document.documentElement.dataset.etherIntro = 'short';
+    }
+    window.etherHero = (isDark = dark) => {
+      if (matchMedia('(max-width:640px)').matches) {
+        return (isDark ? pools.phoneNight || night.mobile : pools.phoneDay || day.mobile);
+      }
+      return (isDark ? night : day).desktop;
+    };
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = window.etherHero();
+    document.head.append(link);
+  })({"day":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/light/mio-inner-hero-day.webp","mobile":"/assets/ether/mobile/mio-inner-hero-day-mobile.webp"}]}],"night":[{"weight":1,"items":[{"weight":1,"desktop":"/assets/ether/characters/mio/nuit/mio-inner-hero-night.webp","mobile":"/assets/ether/mobile/mio-inner-hero-night-mobile.webp"}]}],"phoneDay":null,"phoneNight":null,"intro":null})</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#222"><meta http-equiv="X-UA-COMPATIBLE" content="IE=edge,chrome=1"><meta name="renderer" content="webkit"><link rel="icon" type="image/ico" sizes="32x32" href="/assets/ether-icon.ico"><link rel="icon" type="image/svg+xml" href="/ether/brand/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/ether-touch.png"><link rel="alternate" href="/rss.xml" title="ÉTHER · 以太" type="application/rss+xml"><link rel="alternate" href="/atom.xml" title="ÉTHER · 以太" type="application/atom+xml"><link rel="alternate" type="application/json" title="ÉTHER · 以太" href="https://mousquetaire123.github.io/feed.json"><link rel="preconnect" href="https://s4.zstatic.net"><link rel="preconnect" href="https://at.alicdn.com"><link rel="modulepreload" href="/js/siteInit.js"><link rel="modulepreload" href="/js/nyx-player-YBKBM7JU.js"><link rel="modulepreload" href="/js/copy-tex-3WO4Z76C.js"><link rel="modulepreload" href="/js/post-UXDUNQN7.js"><link rel="modulepreload" href="/js/chunk-FPVJSUQ2.js"><link rel="modulepreload" href="/js/chunk-J3REPQYS.js"><link rel="stylesheet" href="/css/siteInit.css" media="none" onload="this.media='all'"><meta name="description" content="文字，留在世界的空白处。"><link rel="canonical" href="https://mousquetaire123.github.io/literature/permit/05/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第五章　最后一票">
+<meta property="og:url" content="https://mousquetaire123.github.io/literature/permit/05/index.html">
+<meta property="og:site_name" content="ÉTHER · 以太">
+<meta property="og:description" content="# 第五章　最后一票 新法实施的第一天，天气很好。 早晨七点，市民服务平台完成了更新。原本的“全民情感表决”更名为“全体无异议确认”，蓝色的赞成按钮被取消，只剩下一个灰色的“提出异议”。 新闻主持人用平稳的语调介绍新制度： “从今天起，任何一位公民的合理反对意见，都不会再被多数人的声音淹没。这是情感治理迈向全面平等的重要一步。” 许临关掉电视。 厨房里，林澈正在煎鸡蛋。她问他今天几点下班，他说大概">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T01:56:21.047Z">
+<meta property="article:modified_time" content="2026-12-01T01:56:21.047Z">
+<meta property="article:author" content="夏樹ナツキ">
+<meta name="twitter:card" content="summary"><link rel="stylesheet" href="/css/post.css?v=0.5.4"><!-- 临时处理--><title>第五章　最后一票</title><meta name="generator" content="Hexo 8.1.2"><meta name="author" content="夏樹ナツキ"><link rel="stylesheet" href="/ether/theme.css"><link rel="stylesheet" href="/ether/icons.css"></head><body itemscope="" itemtype="http://schema.org/WebPage" class="literary"><a class="skip" href="#main">跳至正文</a><div id="loading" class="ether-loader" aria-hidden="true"><img width="52" height="52" alt="" src="/assets/ether/system/mio-loading.webp"><span>✧</span></div><div id="pagefind_mount"></div><div id="container"><header id="header" itemscope="" itemtype="http://schema.org/WPHeader"><div class="inner"><div id="brand"><div class="pjax"><h1 itemprop="name headline">情感许可证</h1></div></div><nav id="nav" class="ether-centered-search"><div class="inner"><button class="toggle" type="button" aria-label="主导航" aria-controls="ether-menu" aria-expanded="false"><div class="lines" aria-hidden="true"><span class="line"></span><span class="line"></span><span class="line"></span></div></button><ul class="menu"><li class="item title"><a href="/" rel="start"><img alt="" width="36" height="36" src="/ether/brand/icon.svg"><span>ÉTHER</span></a></li></ul><ul class="right" id="rightNav"><li class="item theme">
+      <button type="button" class="theme-trigger" aria-label="外观设置" aria-expanded="false" aria-controls="ether-theme-options">
+        <i class="ic i-sun" aria-hidden="true"></i>
+      </button>
+      <div id="ether-theme-options" class="theme-options" role="group" aria-label="外观设置" hidden="">
+        <button type="button" data-theme-choice="light">日间</button>
+        <button type="button" data-theme-choice="dark">夜间</button>
+        <button type="button" data-theme-choice="system">跟随系统</button>
+        <button type="button" data-theme-choice="solar">按日出日落</button>
+        <p class="theme-status" role="status"></p>
+        <div class="mascot-option"><button type="button" class="mascot-toggle" aria-controls="ether-mascot" aria-pressed="false">美緒阅读助手 <span aria-hidden="true">关</span></button></div>
+      </div></li><li class="item search"><button type="button" class="open-search" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="ether-search-dialog"><i class="ic i-search" aria-hidden="true"></i><span class="search-label">搜索文章</span></button></li></ul></div></nav></div><div class="pjax ether-route-cover" id="imgs"><noscript><img alt="" src="/assets/ether/characters/mio/light/mio-inner-hero-day.webp"></noscript><img loading="eager" decoding="async" fetchpriority="high" alt=""><script>document.currentScript.previousElementSibling.src = window.etherHero()</script></div></header><div id="waves"><svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs><g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0"></use><use xlink:href="#gentle-wave" x="48" y="3"></use><use xlink:href="#gentle-wave" x="48" y="5"></use><use xlink:href="#gentle-wave" x="48" y="7"></use></g></svg></div><main id="content"><div class="inner"><div class="pjax" id="main" tabindex="-1"><div class="page wrap"><article class="post block" itemscope="itemscope" itemtype="http://schema.org/Article" data-pagefind-body="data-pagefind-body" lang="zh-CN"><link itemprop="mainEntityOfPage" href="https://mousquetaire123.github.io/literature/permit/05/index.html"><span hidden="hidden" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><meta itemprop="image" content="/assets/ether/characters/mio/avatar/mio-avatar.webp"><meta itemprop="name" content="夏樹ナツキ"><meta itemprop="description" content="言葉は、世界の余白に。, 文字，留在世界的空白处。"></span><span hidden="hidden" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization"><meta itemprop="name" content="ÉTHER · 以太"></span><div class="body md" itemprop="articleBody"><p><a class="reading-link" href="/literature/">返回文学书架</a></p><p class="reading-byline">夏樹ナツキ</p><h1 id="第五章-最后一票"><a class="anchor" href="#第五章-最后一票">#</a> 第五章　最后一票</h1>
+<p>新法实施的第一天，天气很好。</p>
+<p>早晨七点，市民服务平台完成了更新。原本的“全民情感表决”更名为“全体无异议确认”，蓝色的赞成按钮被取消，只剩下一个灰色的“提出异议”。</p>
+<p>新闻主持人用平稳的语调介绍新制度：</p>
+<p>“从今天起，任何一位公民的合理反对意见，都不会再被多数人的声音淹没。这是情感治理迈向全面平等的重要一步。”</p>
+<p>许临关掉电视。</p>
+<p>厨房里，林澈正在煎鸡蛋。她问他今天几点下班，他说大概六点。两个人商量着晚上去超市买牛奶，顺便把坏掉的台灯换了。</p>
+<p>八点十五分，许临出门。</p>
+<p>八点四十二分，他坐到自己的办公桌前，打开情感许可管理系统。</p>
+<p>屏幕上弹出一行提示：</p>
+<p><strong>《全体情感无异议确认条例》正式生效。</strong></p>
+<p>他点击确认。</p>
+<p>当天上午，系统自动驳回了三万七千份申请。</p>
+<p>其中一份是他自己的。</p>
+<hr>
+<p>许临与林澈的续期申请原本获得了百分之九十九点九九九以上的支持。</p>
+<p>只有一个人提出异议。</p>
+<p>异议理由只有六个字：</p>
+<p><strong>“我觉得不合适。”</strong></p>
+<p>系统判定：异议有效。</p>
+<p>关系状态：未获许可。</p>
+<p>限期终止：二十四小时。</p>
+<p>许临盯着屏幕看了很久。</p>
+<p>他检查了三遍申请材料，没有发现任何问题。林澈本人同意，双方家属同意，单位审查合格，社会信用记录正常。</p>
+<p>最后，他拨通了内部咨询电话。</p>
+<p>接电话的是周明。</p>
+<p>“系统没出错。”周明说。</p>
+<p>“异议理由呢？”</p>
+<p>“符合格式。”</p>
+<p>“就因为一句不合适？”</p>
+<p>“新法没有要求异议人证明关系存在实际危害。”</p>
+<p>“那申请人怎么申诉？”</p>
+<p>电话那头沉默了一会儿。</p>
+<p>“许临，你以前不是也这么跟别人解释的吗？”</p>
+<p>许临没有回答。</p>
+<p>下午三点，他收到第二条通知：</p>
+<p><strong>请于规定时间内停止一切具有情感关系维系性质的行为。</strong></p>
+<p>他给林澈打电话。</p>
+<p>“我们被否了。”</p>
+<p>“谁？”</p>
+<p>“不知道。”</p>
+<p>“为什么？”</p>
+<p>“他说不合适。”</p>
+<p>林澈安静了几秒。</p>
+<p>“那我们今晚还去买台灯吗？”</p>
+<p>许临握着手机，突然说不出话。</p>
+<p>“去吧。”她说，“灯是真的坏了。”</p>
+<hr>
+<p>第二天，许临没有提交终止关系确认书。</p>
+<p>第三天，林澈也没有。</p>
+<p>第七天，行政处罚决定送达。</p>
+<p>他们被认定为持续维系未经许可的情感关系，要求停止共同生活，并接受定期监督。</p>
+<p>许临被停职。</p>
+<p>他第一次以被处罚人的身份走进自己工作了六年的行政大厅。</p>
+<p>吴主任坐在长桌另一端，面前放着一叠文件。</p>
+<p>“你也是系统里的老人了，应该理解我们的难处。”</p>
+<p>许临说：“我理解程序。”</p>
+<p>“那就执行。”</p>
+<p>“我不理解的是，为什么一个陌生人可以决定我和谁在一起。”</p>
+<p>吴主任推了推眼镜。</p>
+<p>“他没有决定你和谁在一起。他只是行使了自己的反对权。”</p>
+<p>“他的反对为什么能变成我的义务？”</p>
+<p>“因为法律规定全体无异议。”</p>
+<p>“那我反对这部法律呢？”</p>
+<p>吴主任没有抬头。</p>
+<p>“你的意见可以通过正常渠道反映。”</p>
+<p>许临看着他。</p>
+<p>“我反对，你们可以继续执行。他反对，我就必须停止生活。是这个意思吗？”</p>
+<p>听证室里没人说话。</p>
+<p>最后，吴主任在记录表上写道：</p>
+<p><strong>当事人情绪激动，拒绝配合。</strong></p>
+<hr>
+<p>案件进入法院时，已经没有多少人觉得它特殊。</p>
+<p>新法实施后的一个月，全国出现了大量类似争议。有人因父母反对而分手，有人因为同事的匿名异议失去许可，也有人在婚礼当天收到否决通知。</p>
+<p>还有一个六十三岁的老人，因为继续保存亡妻照片、公开表达怀念，被要求补办情感延续许可。</p>
+<p>他的申请被否决了。</p>
+<p>理由是有人认为，长期沉溺于逝者不利于社会心理健康。</p>
+<p>老人把处罚通知折起来，放进了妻子的相册。</p>
+<p>许临是在法院走廊里遇见他的。</p>
+<p>老人问：“年轻人，你也是因为喜欢谁来的？”</p>
+<p>许临点头。</p>
+<p>“我老伴死了五年。”老人说，“他们说我应该向前看。”</p>
+<p>他摸了摸相册的封面。</p>
+<p>“我也想向前看啊。可我走到哪儿，都记得她。”</p>
+<p>开庭铃响了。</p>
+<p>老人没有进去。</p>
+<p>他的案件还没有排到。</p>
+<hr>
+<p>庭审当天，法院外站满了人。</p>
+<p>一边举着“私人情感不应公审”的标语，另一边举着“反对权不可剥夺”的牌子。</p>
+<p>有人在直播。</p>
+<p>有人售卖印着许临和林澈照片的纪念品。</p>
+<p>还有人制作了投票：</p>
+<p><strong>你支持他们分手吗？</strong></p>
+<p>截至上午九点，已有两百多万人参与。</p>
+<p>法院里，沈律师向审判长提出了一个问题。</p>
+<p>“请问，本案究竟要处罚什么行为？”</p>
+<p>公诉方回答：“当事人在许可失效后，仍持续维系情感关系。”</p>
+<p>“具体行为是什么？”</p>
+<p>“共同居住、相互表达爱意、拒绝终止关系。”</p>
+<p>“林澈女士是否要求许临停止这些行为？”</p>
+<p>“没有。”</p>
+<p>“是否存在骚扰、威胁、胁迫或者暴力？”</p>
+<p>“没有。”</p>
+<p>“是否有任何实际受害人？”</p>
+<p>公诉方停顿片刻。</p>
+<p>“异议人的权利受到了侵害。”</p>
+<p>“什么权利？”</p>
+<p>“依法提出反对的权利。”</p>
+<p>沈律师翻开法律文本。</p>
+<p>“他的反对意见已经被记录、采纳，并产生了法律效力。请问还有哪项权利没有得到实现？”</p>
+<p>“被告没有遵守异议所产生的终止义务。”</p>
+<p>“所以，提出异议还不够。必须让被反对的人服从，异议人的权利才算得到保障？”</p>
+<p>审判长敲响法槌。</p>
+<p>“辩护人，请注意提问方式。”</p>
+<p>沈律师合上文件。</p>
+<p>“审判长，我只想确认一件事。”</p>
+<p>“请说。”</p>
+<p>“一个人究竟拥有拒绝他人追求的权利，还是拥有命令他人不许产生感情的权力？”</p>
+<p>没有人回答。</p>
+<p>公诉方随后强调，新制度保护的是少数人的声音，防止多数人以爱情自由为名忽视他人的感受。</p>
+<p>这番陈述得到了旁听席上一部分人的赞同。</p>
+<p>沈律师没有否认这种担忧。</p>
+<p>“拒绝骚扰当然应当受到保护。拒绝交往也当然应当受到保护。”</p>
+<p>他停了一下。</p>
+<p>“但这两个人彼此同意。他们没有要求异议人爱他们，也没有要求异议人参加他们的生活。”</p>
+<p>“现在，法律却要求他们为了一个陌生人的不喜欢而分开。”</p>
+<p>“我们究竟在保护谁免受侵害？”</p>
+<p>林澈被允许作最后陈述。</p>
+<p>她没有准备演讲稿。</p>
+<p>“我以前觉得，只要我们认真生活，不妨碍别人，就不会有什么问题。”</p>
+<p>“后来我们向父母解释，向同事解释，向管理委员会解释。”</p>
+<p>“再后来，几百万人投票决定我们能不能继续在一起。”</p>
+<p>“他们同意了。”</p>
+<p>“现在又有一个人不同意。”</p>
+<p>她望向审判席。</p>
+<p>“我想知道，究竟要解释到什么时候？”</p>
+<p>审判长说：“本庭审理的是违法行为，不是感情本身。”</p>
+<p>“可你们要求我停止喜欢他。”</p>
+<p>“法律要求你停止未经许可的关系维系行为。”</p>
+<p>“那我回家以后，什么都不说，什么都不做，只是在心里想他呢？”</p>
+<p>“本庭不讨论假设。”</p>
+<p>“那不是假设。”</p>
+<p>林澈的声音很轻。</p>
+<p>“我现在就在想他。”</p>
+<p>审判长再次敲响法槌。</p>
+<p>“请当事人保持克制。”</p>
+<p>许临站了起来。</p>
+<p>“我也爱她。”</p>
+<p>法庭陷入混乱。</p>
+<p>有人鼓掌，有人叫骂。法警要求许临坐下，旁听席有人高喊应当立即拘留他们。</p>
+<p>后排，一个老人突然站起来。</p>
+<p>“我也想我老伴！”</p>
+<p>他的声音沙哑。</p>
+<p>“她都死了！你们还要我怎么样？”</p>
+<p>两名法警走过去劝他离开。</p>
+<p>老人抱紧相册，一遍遍说：</p>
+<p>“我只是想她。”</p>
+<p>庭审被迫中断。</p>
+<hr>
+<p>判决没有在当天宣读。</p>
+<p>但庭审录像已经传遍全国。</p>
+<p>最先传播的不是沈律师的法律辩论，也不是林澈的陈述。</p>
+<p>而是许临站起来说“我也爱她”的那几秒。</p>
+<p>有人称赞他们勇敢。</p>
+<p>有人说他们自私。</p>
+<p>有人说林澈长得普通，不值得这么多人关注。</p>
+<p>有人翻出许临过去经手的行政处罚记录，嘲笑他终于尝到了自己制定的规则。</p>
+<p>还有人说：</p>
+<p>“我只是说句话，又没有错。”</p>
+<p>“我说的是事实。”</p>
+<p>“他们自己不守法，怪谁？”</p>
+<p>法院外的争执持续到了傍晚。</p>
+<p>一名支持废法的年轻人被推倒，额头撞上台阶。另一边，一名反对废法的妇女被人扯坏了衣服。</p>
+<p>有人朝人群投掷瓶子。</p>
+<p>警戒线被冲开。</p>
+<p>警察试图隔离双方，现场却越来越拥挤。</p>
+<p>一声尖叫之后，人群开始向不同方向奔跑。</p>
+<p>第二天的新闻确认，一名二十一岁的大学生在混乱中死亡。</p>
+<p>她没有参加任何一方的集会。</p>
+<p>她只是从法院附近经过，准备去上课。</p>
+<p>网上很快出现了两种说法。</p>
+<p>有人称她是争取情感自由的牺牲者。</p>
+<p>有人称她是反对违法示威的受害者。</p>
+<p>她的父亲在医院门口接受采访时，眼睛通红。</p>
+<p>“我女儿只是去上学。”</p>
+<p>“她不是你们任何一边的人。”</p>
+<p>“求你们别再拿她说事了。”</p>
+<p>采访视频下面，有人留言：</p>
+<p>“这就是纵容非法恋爱的后果。”</p>
+<p>另一条留言写着：</p>
+<p>“革命总会有代价。”</p>
+<p>两条评论都获得了大量点赞。</p>
+<hr>
+<p>法院最终作出了有罪判决。</p>
+<p>许临与林澈被认定违反情感关系终止令，判处缓刑，并接受监督。</p>
+<p>判决书长达四十七页。</p>
+<p>其中反复出现一个词：</p>
+<p><strong>合法。</strong></p>
+<p>法院承认两人没有骚扰任何人，没有侵犯任何人的人身安全，也没有通过欺骗或胁迫维持关系。</p>
+<p>但法院认为，法律既然明确要求全体无异议，司法机关就不能以个人情感取代立法决定。</p>
+<p>判决宣读完毕，许临问：</p>
+<p>“如果我服完刑，还是喜欢她呢？”</p>
+<p>审判长没有回答。</p>
+<p>“如果我八十岁了，还记得她呢？”</p>
+<p>法警走到他身边。</p>
+<p>“如果我死的时候，还想着她呢？”</p>
+<p>审判长宣布闭庭。</p>
+<p>许临的最后一句话被法槌声盖住了。</p>
+<hr>
+<p>那天晚上，城市里出现了更多人群。</p>
+<p>一些人聚集在政府大楼前，要求废除情感许可制度。</p>
+<p>另一些人则要求严惩违法情侣，认为司法机关过于软弱。</p>
+<p>情感管理部门的工作人员开始集体请假。</p>
+<p>周明递交了辞职信。</p>
+<p>吴主任没有批准。</p>
+<p>“现在正是组织需要你的时候。”</p>
+<p>周明说：“我知道。”</p>
+<p>“那你为什么走？”</p>
+<p>“因为我已经不知道自己每天在批准什么了。”</p>
+<p>吴主任沉默片刻。</p>
+<p>“你以为辞职就没有责任了吗？”</p>
+<p>周明看着他。</p>
+<p>“没有。”</p>
+<p>“所以呢？”</p>
+<p>“所以至少从明天开始，我不想再替它盖章了。”</p>
+<p>夜里，示威者与警察在几条主要街道上发生冲突。</p>
+<p>有人受伤，有人被捕，街边商店关上了门。</p>
+<p>一处行政办公楼起火，火势蔓延到隔壁档案室。</p>
+<p>第二天清晨，消防人员从废墟中抬出一名值夜班的工作人员。</p>
+<p>他五十四岁。</p>
+<p>他不负责制定法律，也没有参加任何集会。</p>
+<p>他只是那天晚上没有来得及离开。</p>
+<p>许临在新闻里看见他的照片，久久没有说话。</p>
+<p>林澈问：“你认识他？”</p>
+<p>“不认识。”</p>
+<p>“那你怎么了？”</p>
+<p>许临摇摇头。</p>
+<p>“我突然想起，昨天还有人说，只要目的正确，付出一点代价没关系。”</p>
+<p>林澈没有接话。</p>
+<p>电视里，支持废法的发言人正在谴责纵火行为。</p>
+<p>另一边，支持原法的组织也发表声明，要求恢复社会秩序。</p>
+<p>两份声明都说，自己代表人民。</p>
+<p>死去的工作人员没有机会发表声明。</p>
+<hr>
+<p>危机持续了十七天。</p>
+<p>最高司法机关宣布受理相关法律争议，部分地区暂停执行情感终止令。</p>
+<p>立法机关召开紧急会议。</p>
+<p>街上的人群没有立即散去。</p>
+<p>有人要求彻底废法，有人要求维持制度，也有人只希望生活恢复正常。</p>
+<p>第十八天，一项临时决议获得通过：</p>
+<p>在进一步审查前，暂停因第三方异议而强制终止双方自愿关系的处罚。</p>
+<p>消息传出时，广场上有人欢呼。</p>
+<p>也有人愤怒地把标语摔在地上。</p>
+<p>原法并未正式废除。</p>
+<p>已经作出的判决也没有自动撤销。</p>
+<p>许临和林澈的案子仍在上诉。</p>
+<p>他们终于可以暂时回到同一间屋子，却不知道这样的生活能够持续多久。</p>
+<hr>
+<p>一个月后。</p>
+<p>许临重新找到了一份工作。</p>
+<p>林澈仍在档案馆上班。</p>
+<p>那盏坏掉的台灯一直没有换。</p>
+<p>星期六下午，两个人终于去了超市。</p>
+<p>他们买了牛奶、鸡蛋和一盏白色台灯。</p>
+<p>结账时，收银员认出了他们。</p>
+<p>她看了看许临，又看了看林澈。</p>
+<p>“你们就是新闻里那对吧？”</p>
+<p>林澈点头。</p>
+<p>收银员犹豫了一下。</p>
+<p>“其实我觉得，你们也没必要闹这么大。”</p>
+<p>许临没有说话。</p>
+<p>“我没有恶意啊。”收银员补充道，“我就是觉得，两个人在一起，还是应该考虑一下社会影响。”</p>
+<p>林澈接过购物袋。</p>
+<p>“谢谢。”</p>
+<p>他们走出超市。</p>
+<p>外面阳光很好。</p>
+<p>路边有人拍照，有人接吻，有人吵架，也有人独自坐在长椅上看书。</p>
+<p>一切看起来都很正常。</p>
+<p>许临忽然问：“你后悔吗？”</p>
+<p>林澈想了一会儿。</p>
+<p>“后悔什么？”</p>
+<p>“我们把事情闹成这样。”</p>
+<p>“不是我们把事情闹成这样的。”</p>
+<p>许临没有再问。</p>
+<p>回到家，他们把新台灯放在桌上。</p>
+<p>灯亮了。</p>
+<p>林澈坐下来继续看书，许临去厨房烧水。</p>
+<p>手机震动了一下。</p>
+<p>一条新闻推送出现在屏幕上：</p>
+<p><strong>《情感表达风险预防机制》公开征求意见。</strong></p>
+<p>新闻摘要写道：</p>
+<p>“为防止情感自由被滥用，新机制拟优先保障情感对象本人的拒绝权。制度初期原则上不引入第三方审查，以最大限度尊重个人选择。”</p>
+<p>评论区里，许多人表示赞同。</p>
+<p>“这次总算合理了。”</p>
+<p>“只需要本人同意，有什么问题？”</p>
+<p>“早就该这样了。”</p>
+<p>许临看了很久。</p>
+<p>他想起很多年前，自己第一次走进情感管理局时，墙上挂着的那句话：</p>
+<p><strong>每一份感情，都应建立在尊重之上。</strong></p>
+<p>当时，他觉得这句话很好。</p>
+<p>厨房里的水烧开了。</p>
+<p>林澈问：“怎么了？”</p>
+<p>“没什么。”</p>
+<p>他关掉新闻。</p>
+<p>窗外，一辆公交车缓缓驶过。</p>
+<p>车身上印着最新的公益宣传语：</p>
+<p><strong>尊重每一种声音，让社会更加文明。</strong></p>
+<p>许临把手机放在桌上。</p>
+<p>他没有投票。</p>
+<p>但还有很多人正在投票。</p>
+<p>他们中的绝大多数，真诚地相信自己正在让这个世界变得更好。</p>
+<p><strong>真的变好了吗？</strong></p>
+<p><strong>全文完。</strong></p>
+<nav class="chapter-links" aria-label="作品章节"><a href="/literature/permit/04/" title="第四章　多数人的幸福" rel="prev">上一章</a><a href="/literature/permit/" title="情感许可证">目录</a><span aria-disabled="true">下一章</span></nav></div><footer><div class="meta"></div></footer></article></div><div class="wrap" id="comments"></div></div><div id="sidebar"><div class="inner"><div class="panels"><div class="inner"><div class="contents panel pjax" data-title="文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E4%BA%94%E7%AB%A0-%E6%9C%80%E5%90%8E%E4%B8%80%E7%A5%A8"><span class="toc-number">1.</span> <span class="toc-text"> 第五章　最后一票</span></a></li></ol></div><div class="related panel pjax" data-title="系列文章"></div><div class="overview panel" data-title="站点概览"><div class="author" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><img class="image" loading="lazy" decoding="async" itemprop="image" alt="美緒" src="/assets/ether/characters/mio/avatar/mio-avatar.webp"><p class="name" itemprop="name">夏樹ナツキ</p><div class="description" itemprop="description">文字，留在世界的空白处。</div></div><nav class="state"><div class="item posts"><a href="/archives/"><span class="count">3</span><span class="name">文章</span></a></div></nav><div class="social"><a target="_blank" rel="noopener" href="https://github.com/mousquetaire123" class="item github" title="https://github.com/mousquetaire123" aria-label="GitHub"><i class="ic i-github"></i></a></div><div class="menu"><li class="item"><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a></li><li class="item"><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a></li><li class="item"><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a></li><li class="item"><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></li></div></div></div></div><ul id="quick"><li class="prev pjax"></li><li class="up"><i class="ic i-arrow-up"></i></li><li class="down"><i class="ic i-arrow-down"></i></li><li class="next pjax"></li><li class="percent"></li></ul></div></div><div class="dimmer"></div></div><div id="player"></div></main><footer id="footer"><div class="inner"><div class="widgets"></div><div class="status"><div class="copyright">© 2022 -<span itemprop="copyrightYear">2026</span><span class="with-love"><i class="ic i-star"></i></span><span class="author" itemprop="copyrightHolder">夏樹ナツキ @ ÉTHER · 以太</span></div><div class="count"><span class="post-meta-item-icon"><i class="ic i-chart-area"></i></span><span title="站点总字数">5k 字</span><span class="post-meta-divider"> | </span><span class="post-meta-item-icon"><i class="ic i-coffee"></i></span><span title="站点阅读时长">5 分钟</span></div><div class="powered-by">基于 <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a> &amp; Theme.<a target="_blank" rel="noopener" href="https://github.com/theme-shoka-x/hexo-theme-shokaX/">ShokaX</a></div></div></div></footer></div><script data-config="" type="text/javascript">var LOCAL = {
+    ispost: false,
+    path: `literature/permit/05/`,
+    favicon: {
+        show: `（●´3｀●）やれやれだぜ`,
+        hide: `(´Д｀)大変だ！`
+    },
+    search: {
+        placeholder: "文章搜索",
+        empty: "关于 「 ${query} 」，什么也没搜到",
+        stats: "${time} ms 内找到 ${hits} 条结果"
+    },
+    nocopy: "false",
+    copyright: `复制成功，转载请遵守 <i class="ic i-creative-commons"></i> 协议。`,
+    copy_tex: false,
+    katex: false,
+    mermaid: false,
+    audio: undefined,
+    nocopy: false,
+    outime: true,
+    template: `<div class="note warning"><p><span class="label warning">文章时效性提示</span><br>这是一篇发布于 {{publish}} 天前，最后一次更新在 {{updated}} 天前的文章，部分信息可能已经发生改变，请注意甄别。</p></div>`,
+    quiz: {
+        choice: `单选题`,
+        multiple: `多选题`,
+        true_false: `判断题`,
+        essay: `问答题`,
+        gap_fill: `填空题`,
+        mistake: `错题备注`
+    }
+};
+</script><script src="/js/siteInit.js?v=0.5.4" type="module" fetchpriority="high" defer=""></script><script defer="" src="/ether/site.js"></script>
+        <div id="ether-mascot" class="ether-mascot" hidden="" data-default="off">
+          <button class="mascot-trigger" type="button" aria-label="和美緒互动" aria-expanded="false" aria-controls="ether-mascot-panel">
+            <img alt="" decoding="async" data-src="/assets/ether/characters/mio/portraits/mio-mascot.webp">
+          </button>
+          <section id="ether-mascot-panel" class="mascot-panel" aria-label="美緒的阅读助手" hidden="">
+            <div class="mascot-heading">
+              <a class="mascot-profile" href="/about/mio/">美緒</a>
+              <button class="mascot-close" type="button" aria-label="收起对话框">×</button>
+            </div>
+            <p class="mascot-line">今天想读点什么？</p>
+            <div class="mascot-actions">
+              <button class="mascot-search" type="button">搜索文章</button>
+              <a class="mascot-literature" href="/literature/">文学书架</a>
+              <button class="mascot-top" type="button">回到顶部</button>
+            </div>
+          </section>
+        </div><dialog class="ether-drawer" id="ether-menu" aria-labelledby="ether-menu-title"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="ether-menu-title">主导航</h2><nav><a href="/" rel="section"><i class="ic i-home"></i>首页<small lang="en">HOME</small></a><a href="/literature/" rel="section"><i class="ic i-feather"></i>文学<small lang="en">LITERATURE</small></a><a href="/archives/" rel="section"><i class="ic i-list-alt"></i>归档<small lang="en">ARCHIVE</small></a><a href="/about/" rel="section"><i class="ic i-user"></i>关于<small lang="en">ABOUT</small></a></nav></dialog><dialog class="ether-search" id="ether-search-dialog" aria-labelledby="search-title" data-index="/ether/articles.json"><form method="dialog"><button aria-label="关闭搜索">×</button></form><h2 id="search-title">搜索文章</h2><input type="search" aria-label="标题或正文" placeholder="输入文章标题或正文" autofocus=""><p role="status"></p><ul></ul></dialog></body></html>
