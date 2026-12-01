@@ -349,6 +349,7 @@ if (hexo.config.theme === 'shokax') {
       if (en) a.append($('<small lang="en"/>').text(en));
     });
     $('.overview .social a.github').attr('aria-label', 'GitHub');
+    $('.overview .social a.bilibili').attr('aria-label', '哔哩哔哩主页');
     if (home) {
       $('#brand .pjax').html('<div class="sigil" aria-hidden="true"></div><h1 class="wordmark">ÉTHER<span class="awakening-shine" aria-hidden="true">ÉTHER</span></h1><p class="han">以 太</p><span class="rule" aria-hidden="true">✧</span><p class="verse" lang="ja">言葉は、世界の余白に。</p><p class="translation">文字，留在世界的空白处。</p>');
       $('#brand').append('<div class="awakening-particles" aria-hidden="true"><i></i><i></i><i></i></div>');
