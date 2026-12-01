@@ -332,19 +332,47 @@ main,#main {background:var(--paper);box-shadow:none}
 }
 .article-toc {margin-bottom:1rem}
 #tool .contents {display:none!important}
-.post .body .library-public a,.post .body :is(.reading-link,.local-reading-link) {text-decoration:underline;text-underline-offset:.2em}
-.post .body :is(.reading-link,.local-reading-link) {display:inline-flex;align-items:center;min-height:44px}
+.book-actions {display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}
+.library-public {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.post .body a.reading-control,.literary .chapter-links .reading-control,
+.ether-drawer .work-chapters a,#sidebar .work-chapters a,.reading-control {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.4rem .85rem;
+  border:1px solid var(--action);border-radius:.65rem;background:var(--card);color:var(--ink);
+  font:inherit;line-height:1.35;text-decoration:none
+}
+.post .body a.reading-primary {background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
+.post .body a.reading-control:hover,.literary .chapter-links a.reading-control:hover,
+.ether-drawer .work-chapters a:hover,#sidebar .work-chapters a:hover,button.reading-control:hover {background:var(--soft)}
+.post .body a.reading-primary:hover {background:color-mix(in srgb,var(--ink) 90%,var(--card));color:var(--card)}
 .mascot-profile-setting > span {color:var(--muted);font-size:.88rem}
 .local-reading-label,.reading-byline {color:var(--muted);font-size:.9rem}
 .literary .chapter-links {justify-content:space-between;border-top:1px solid var(--edge);margin-top:2rem;padding-top:1rem}
 .literary .chapter-links > * {flex:1 1 0;text-align:center}
-.literary .chapter-links a {display:grid;place-items:center;min-height:44px;border:1px solid var(--edge);border-radius:.45rem}
-.literary .chapter-links [aria-disabled=true] {align-self:center;color:var(--muted)}
+.literary .chapter-links [aria-disabled=true] {color:var(--muted);border-color:var(--edge);opacity:.65}
 .local-reading .local-epigraph {white-space:pre-line}
 .page .body :is(h1,h2,h3) .anchor::before,#sidebar .tab .item:is(.contents,.related,.overview)::before,
 .literary .work-chapters > li::before {content:none}
-.literary .work-chapters > li {padding-inline-start:0}
-.literary .work-chapters a {display:block;min-height:44px;padding:.35rem 0}
+.literary .work-chapters,.ether-drawer .work-chapters,#sidebar .work-chapters {
+  display:grid;gap:.45rem;list-style:none;padding:0;margin:.75rem 0
+}
+.literary .work-chapters > li {padding:0;margin:0}
+.literary .work-chapters a,.ether-drawer .work-chapters a,#sidebar .work-chapters a {
+  display:flex;width:100%;justify-content:flex-start;text-align:start
+}
+.ether-drawer .work-chapters [aria-current=page],#sidebar .work-chapters [aria-current=page] {
+  color:var(--card);background:var(--ink);border-color:var(--ink);font-weight:600
+}
+.work-reading #sidebar .overview,.work-reading #sidebar .related {display:none}
+#sidebar .work-sidebar {
+  position:relative;max-height:calc(100svh - 12rem);overflow:auto;
+  text-align:start;padding:.5rem .75rem;scrollbar-width:thin
+}
+#sidebar .work-sidebar h2 {font-size:1rem;margin:0}
+@media(max-width:480px) {
+  .book-actions .reading-control {padding-inline:.6rem;font-size:.9rem}
+  .literary .chapter-links {gap:.5rem}
+  .literary .chapter-links .reading-control {padding-inline:.4rem}
+}
 @media(max-width:820px){
   #nav .menu .item:not(.title){display:none} #nav .menu .title{margin:auto}
   #nav .inner{padding-inline:max(.6rem,env(safe-area-inset-left))} #rightNav{margin-left:0}

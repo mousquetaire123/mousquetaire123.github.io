@@ -5,6 +5,8 @@ const path = require('node:path');
 const { load } = require('node:module').createRequire(require.resolve('hexo-kira-toc/package.json'))('cheerio');
 const { escapeHTML, stripHTML } = require('hexo-util');
 const createEtherTheme = require('../tools/ether-theme.cjs');
+const { drawer, readingLink, bookActions, chapterList, chapterNavigation, workContents } =
+  require('../tools/literature-ui.cjs');
 
 hexo.extend.tag.register('ether_author', () => escapeHTML(hexo.config.author || ''));
 
@@ -172,13 +174,6 @@ if (hexo.config.theme === 'shokax') {
     }
   }
 
-  function drawer($, id, title) {
-    const dialog = $('<dialog class="ether-drawer"><form method="dialog"><button aria-label="关闭">×</button></form><h2></h2><nav></nav></dialog>')
-      .attr({id, 'aria-labelledby': id + '-title'}).appendTo('body');
-    dialog.find('h2').attr('id', id + '-title').text(title);
-    return dialog.find('nav');
-  }
-
   function renderLibrary($, currentPath) {
     const shelf = currentPath === url('literature/')
       ? $('<div class="ether-library" aria-label="文学作品集"/>').appendTo('.post .body')
@@ -189,8 +184,8 @@ if (hexo.config.theme === 'shokax') {
     const readingPath = currentPath.replace(/index\.html$/, '');
     const publicEntry = clockPost();
     if (shelf.length && publicEntry) {
-      $('<p class="library-public"/>').append('已公开文章 · ',
-        $('<a/>').attr('href', url(publicEntry.path)).text(publicEntry.title)).insertBefore(shelf);
+      $('<p class="library-public"/>').append('已公开文章 ',
+        readingLink($, publicEntry.title, url(publicEntry.path))).insertBefore(shelf);
     }
     for (const work of library().works) {
       const pages = readingPages.filter(page => page.ether_work === work.id);
@@ -215,11 +210,9 @@ if (hexo.config.theme === 'shokax') {
         }
         $('<small class="book-status"/>').text(status).appendTo(info);
         if (directory && reading.length) {
-          $('<a class="reading-link">查看目录</a>').attr({
-            href: readingUrl(directory), 'aria-label': '查看《' + work.title + '》的作品目录'
-          }).appendTo(info);
+          bookActions($, work.title, readingUrl(reading[0]), readingUrl(directory)).appendTo(info);
         } else if (chapters.length) {
-          $('<a>开始阅读</a>').attr('href', url(chapters[0].path)).appendTo(info);
+          readingLink($, '开始阅读', url(chapters[0].path)).addClass('reading-primary').appendTo(info);
           const list = $('<ol/>').appendTo(info);
           chapters.forEach(p => $('<li/>').append($('<a/>').attr('href', url(p.path)).text(p.title)).appendTo(list));
         }
@@ -233,27 +226,19 @@ if (hexo.config.theme === 'shokax') {
         const headingText = heading.clone().find('.anchor').remove().end().text().trim();
         if (headingText === work.title || headingText === '《' + work.title + '》') heading.remove();
         const byline = $('<p class="reading-byline"/>').text(hexo.config.author).prependTo(body);
-        $('<a class="reading-link">返回文学书架</a>').attr('href', url('literature/'))
+        readingLink($, '返回文学书架', url('literature/'))
           .appendTo($('<p/>').insertBefore(byline));
+        const entries = reading.map(page => ({title: page.title, url: readingUrl(page)}));
         if (isDirectory) {
           $('<h2>作品目录</h2>').appendTo(body);
-          const list = $('<ol class="work-chapters"/>').appendTo(body);
-          reading.forEach(page => $('<li/>').append($('<a/>').attr('href', readingUrl(page)).text(page.title)).appendTo(list));
+          body.append(chapterList($, entries));
         } else {
           const page = reading[index];
+          const contentsButton = workContents($, entries, readingPath).insertAfter(byline);
           $('#brand h1').text(work.title);
           const title = body.children('h1,h2').first().clone().find('.anchor').remove().end().text().trim();
-          if (title !== page.title) $('<h2/>').text(page.title).insertAfter(byline);
-          const nav = $('<nav class="chapter-links" aria-label="作品章节"/>').appendTo(body);
-          for (const [label, target, rel] of [
-            ['上一章', reading[index - 1], 'prev'], ['目录', directory], ['下一章', reading[index + 1], 'next']
-          ]) {
-            const link = target
-              ? $('<a/>').attr({href: readingUrl(target), title: target.title})
-              : $('<span aria-disabled="true"/>');
-            if (target && rel) link.attr('rel', rel);
-            nav.append(link.text(label));
-          }
+          if (title !== page.title) $('<h2/>').text(page.title).insertAfter(contentsButton);
+          body.append(chapterNavigation($, entries, index, {title: work.title, url: readingUrl(directory)}));
         }
       }
       const i = chapters.findIndex(p => url(p.path) === currentPath);
@@ -261,7 +246,7 @@ if (hexo.config.theme === 'shokax') {
         $('body').addClass('literary');
         const nav = $('<nav class="chapter-links" aria-label="作品章节"/>').insertAfter('.post .body');
         for (const [label, p] of [['上一章', chapters[i-1]], ['下一章', chapters[i+1]]]) {
-          if (p) nav.append($('<a/>').attr('href', url(p.path)).text(label + ' · ' + p.title));
+          if (p) nav.append(readingLink($, label + ' · ' + p.title, url(p.path)));
         }
       }
     }

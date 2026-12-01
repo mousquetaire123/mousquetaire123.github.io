@@ -248,7 +248,14 @@ try {
       const card = `.book[data-work="${id}"]`;
       assert.equal(await js(`document.querySelector('${card} .book-status').textContent`),
         id === 'fletri' ? '35 章及 2 篇题记' : count + ' 章');
-      await click(card + (localReading ? ' .local-reading-link' : ' .reading-link'),true);
+      await click(card + ' .reading-primary',true);
+      await ready(work + start + '/');
+      assert.equal(await js("document.querySelector('.chapter-links [aria-disabled=true]').textContent"),'上一章');
+      await click('.chapter-links a:not([rel])',true);
+      await ready(work);
+      await click('.post .body a[href="/literature/"]',true);
+      await ready('/literature/');
+      await click(card + ' .reading-link',true);
       await ready(work);
       const links = await js("[...document.querySelectorAll('.work-chapters a')].map(a=>[a.pathname,a.textContent])");
       assert.equal(links.length,count);
@@ -263,6 +270,12 @@ try {
       assert.equal(await js("document.querySelector('.chapter-links [aria-disabled=true]').textContent"),'上一章');
       await click('.chapter-links a[rel=next]',true);
       await ready(links[1][0]);
+      await click('.article-toc',true);
+      assert.equal(await js("document.querySelectorAll('#ether-work-toc a').length"),count);
+      assert.equal(await js("document.querySelector('#ether-work-toc [aria-current=page]').pathname"),links[1][0]);
+      if (id === 'fletri') await shot('mobile-work-toc');
+      await key('Escape','Escape',27);
+      assert.ok(await js("document.activeElement.matches('.article-toc')"));
       if (id === 'fletri') {
         await js("document.querySelector('.post .body h2').scrollIntoView({behavior:'instant'})");
         await shot('mobile-reading-chapter');
@@ -276,9 +289,23 @@ try {
       await click('.work-chapters li:last-child a',true);
       await ready(links.at(-1)[0]);
       assert.equal(await js("document.querySelector('.chapter-links [aria-disabled=true]').textContent"),'下一章');
+      await click('.article-toc',true);
+      await click('#ether-work-toc .work-chapters li:first-child a',true);
+      await ready(links[0][0]);
       await click('.post .body a[href="/literature/"]',true);
       await ready('/literature/');
     }
+    await size(1440,900);
+    await open(readingRoot + 'fletri/02/');
+    await chooseTheme('dark');
+    assert.equal(await js("document.querySelectorAll('#sidebar .work-sidebar a').length"),37);
+    assert.equal(await js("document.querySelector('#sidebar [aria-current=page]').pathname"),readingRoot + 'fletri/02/');
+    await shot('desktop-work-toc-nuit');
+    await click('#sidebar .work-sidebar a[href="' + readingRoot + 'fletri/03/"]');
+    await ready(readingRoot + 'fletri/03/');
+    await open('/literature/');
+    await js("window.scrollBy({top:document.querySelector('.library-public').getBoundingClientRect().top - 90,behavior:'instant'})");
+    await shot('desktop-reading-shelf-nuit');
   }
   console.log('Routes, search, saved theme, mobile width and screenshots passed.');
   console.log('Browser errors:',JSON.stringify([...new Set(errors)]));

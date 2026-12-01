@@ -12,6 +12,7 @@ const { renderer } = require('./studio/preview.cjs');
 const { contentStore } = require('./studio/content.cjs');
 const { split } = require('./studio/frontmatter.cjs');
 const { literatureStore } = require('./studio/literature.cjs');
+const { readingLink, bookActions, chapterList, chapterNavigation, workContents } = require('./literature-ui.cjs');
 const { works } = require('../source/_data/ether.json');
 
 const root = path.resolve(__dirname, '..');
@@ -118,11 +119,10 @@ async function start() {
     if (!card.length) throw new Error('文学书架缺少书位：' + work.id);
     const sequence = chapters[work.id];
     const epigraphs = sequence.filter(chapter => chapter.epigraph).length;
-    card.find('.reading-link').remove();
+    card.find('.book-actions').remove();
     card.find('.book-status').text((sequence.length - epigraphs) + ' 章' +
       (epigraphs ? '及 ' + epigraphs + ' 篇题记' : ''));
-    $shelf('<a class="local-reading-link">查看目录</a>')
-      .attr({href: workPath(work), 'aria-label': '查看《' + work.title + '》的本地预览目录'}).appendTo(card);
+    bookActions($shelf, work.title, chapterPath(work, sequence[0]), workPath(work)).appendTo(card);
   }
   $shelf('.ether-library').before('<p class="local-reading-label">本地阅读预览</p>');
   pages.set('/literature/', $shelf.html());
@@ -137,18 +137,19 @@ async function start() {
     const body = $('.post .body').empty()
       .append($('<p class="local-reading-label"/>').text('本地阅读预览 · ' + config.author));
     $('<meta name="robots" content="noindex, nofollow"/>').appendTo('head');
-    $('<p/>').append($('<a href="/literature/">返回文学书架</a>')).prependTo(body);
+    $('<p/>').append(readingLink($, '返回文学书架', '/literature/')).prependTo(body);
     return { $, body };
   }
   for (const work of works) {
     const sequence = chapters[work.id];
+    const entries = sequence.map(chapter => ({title: chapter.title, url: chapterPath(work, chapter)}));
     const { $, body } = readingPage(work);
     $('<h2>作品目录</h2>').appendTo(body);
-    const list = $('<ol class="work-chapters"/>').appendTo(body);
-    sequence.forEach(chapter => $('<li/>').append($('<a/>').attr('href', chapterPath(work, chapter)).text(chapter.title)).appendTo(list));
+    body.append(chapterList($, entries));
     pages.set(workPath(work), $.html());
     for (const [index, chapter] of sequence.entries()) {
       const { $, body } = readingPage(work, chapter);
+      body.append(workContents($, entries, entries[index].url));
       if (!chapter.heading) $('<h2/>').text(chapter.title).appendTo(body);
       if (chapter.epigraph) {
         $('<p class="local-epigraph"/>').text(chapter.epigraph).appendTo(body);
@@ -157,18 +158,7 @@ async function start() {
         const fragment = load(rendered.html, {}, false);
         body.append(fragment('.body').html());
       }
-      const nav = $('<nav class="chapter-links" aria-label="作品章节"/>').appendTo(body);
-      for (const [text, target, rel] of [
-        ['上一章', sequence[index - 1], 'prev'],
-        ['目录', { url: workPath(work), title: work.title }],
-        ['下一章', sequence[index + 1], 'next']
-      ]) {
-        const item = target
-          ? $('<a/>').attr({href: target.url || chapterPath(work, target), title: target.title})
-          : $('<span aria-disabled="true"/>');
-        if (target && rel) item.attr('rel', rel);
-        nav.append(item.text(text));
-      }
+      body.append(chapterNavigation($, entries, index, {title: work.title, url: workPath(work)}));
       pages.set(chapterPath(work, chapter), $.html());
     }
   }
