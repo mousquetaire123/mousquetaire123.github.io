@@ -224,8 +224,11 @@ try {
   await click('#nav .toggle',true);
   await click('#ether-menu a[href="/literature/"]',true);
   await ready('/literature/');
-  await click('.library-public a',true);
-  await ready(clock);
+  assert.ok(await js("getComputedStyle(document.querySelector('.library-intro')).textAlign === 'center' && !document.querySelector('.library-public')"));
+  await click('.library-intro a',true);
+  await ready('/about/');
+  assert.equal(await js('location.hash'),'#mio');
+  await open(clock);
   await click('.article-toc',true);
   await shot('mobile-toc');
   await key('Escape','Escape',27);
@@ -241,7 +244,7 @@ try {
   if (option === '--literature' || option === '--published-literature') {
     const localReading = option === '--literature';
     const readingRoot = localReading ? '/__reading/' : '/literature/';
-    await js("window.scrollBy({top:document.querySelector('.library-public').getBoundingClientRect().top - 90,behavior:'instant'})");
+    await js("window.scrollBy({top:document.querySelector('.library-intro').getBoundingClientRect().top - 90,behavior:'instant'})");
     await shot('mobile-reading-shelf');
     for (const [id,count,start] of [['fletri',37,'opening'],['sins',8,'01'],['permit',5,'01']]) {
       const work = readingRoot + id + '/';
@@ -304,7 +307,8 @@ try {
     await click('#sidebar .work-sidebar a[href="' + readingRoot + 'fletri/03/"]');
     await ready(readingRoot + 'fletri/03/');
     await open('/literature/');
-    await js("window.scrollBy({top:document.querySelector('.library-public').getBoundingClientRect().top - 90,behavior:'instant'})");
+    assert.equal(await js("getComputedStyle(document.querySelector('.library-intro')).textAlign"),'center');
+    await js("window.scrollBy({top:document.querySelector('.library-intro').getBoundingClientRect().top - 90,behavior:'instant'})");
     await shot('desktop-reading-shelf-nuit');
   }
   console.log('Routes, search, saved theme, mobile width and screenshots passed.');

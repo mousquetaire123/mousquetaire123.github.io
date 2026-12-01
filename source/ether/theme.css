@@ -333,7 +333,7 @@ main,#main {background:var(--paper);box-shadow:none}
 .article-toc {margin-bottom:1rem}
 #tool .contents {display:none!important}
 .book-actions {display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}
-.library-public {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+.post .body .library-intro {text-align:center}
 .post .body a.reading-control,.literary .chapter-links .reading-control,
 .ether-drawer .work-chapters a,#sidebar .work-chapters a,.reading-control {
   display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.4rem .85rem;

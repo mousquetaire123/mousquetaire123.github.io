@@ -409,26 +409,28 @@ async function mcpPage(body, ctx) {
     }));
   }
   function confirmRequest(item) {
+    const publishing = item.tool === 'publish_site';
     const phrase = '确认 ' + item.requestId.slice(0, 8);
-    const input = el('input', { type: 'text', placeholder: phrase });
+    const input = publishing ? null : el('input', { type: 'text', placeholder: phrase });
     const progress = el('p', { role: 'status' });
     const finish = decision => run(async () => {
       allow.disabled = reject.disabled = true;
       progress.textContent = '正在处理…';
       try {
-        const result = await api('mcp/decision', { requestId: item.requestId, decision, confirmation: input.value });
+        const confirmation = decision === 'approve' ? (publishing ? true : input.value) : undefined;
+        const result = await api('mcp/decision', { requestId: item.requestId, decision, confirmation });
         closeDialog();
         notice(labels[result.status] + (result.error ? ' · ' + result.error : ''));
         await refresh();
       } finally {
         reject.disabled = false;
-        allow.disabled = input.value !== phrase;
+        allow.disabled = !publishing && input.value !== phrase;
       }
     });
-    const allow = button('确认执行', finish('approve'), primary);
+    const allow = button(publishing ? '确认发布' : '确认执行', finish('approve'), primary);
     const reject = button('拒绝请求', finish('reject'));
-    allow.disabled = true;
-    input.oninput = () => { allow.disabled = input.value !== phrase; };
+    allow.disabled = !publishing;
+    if (input) input.oninput = () => { allow.disabled = input.value !== phrase; };
     const info = item.preview;
     const details = [
       info.title, info.branch && ('源码分支 ' + info.branch), info.target && ('发布目标 ' + info.target)
@@ -439,11 +441,12 @@ async function mcpPage(body, ctx) {
       const result = await api(query('mcp/diff', info.changes));
       difference.replaceChildren(result.truncated ? el('p', {}, '差异过大，请使用版本历史核对。') : ctx.diffView(result.changes));
     }));
-    dialog('确认 MCP 请求', el('p', {}, item.tool + (details ? ' · ' + details : '')),
-      item.tool === 'publish_site' && el('p', { class: 'warning' }, '执行后会提交并推送全部 Git 未忽略变更，再更新远端静态分支。'),
+    dialog(publishing ? '审核站点发布' : '确认 MCP 请求',
+      el('p', {}, publishing ? details : item.tool + (details ? ' · ' + details : '')),
+      publishing && el('p', { class: 'warning' }, '确认后将备份下列 ' + info.files.length + ' 个文件的改动，并更新公开站点。'),
       el('ul', { class: 'diff' }, info.files.map(file => el('li', {}, file))),
       info.references?.length ? el('p', {}, '当前引用 · ' + info.references.join('、')) : null,
-      showDiff, difference, labeled('键入「' + phrase + '」', input), progress, foot(reject, allow));
+      showDiff, difference, input && labeled('键入「' + phrase + '」', input), progress, foot(reject, allow));
   }
   async function refresh() {
     const data = await api('mcp');

@@ -37,7 +37,6 @@ if (hexo.config.theme === 'shokax') {
   const url = file => hexo.config.root + file.replace(/^\/+/, '');
   const library = () => hexo.locals.get('data').ether;
   const visuals = () => hexo.locals.get('data').visuals;
-  const clockPost = () => hexo.locals.get('posts').findOne({slug: 'My-New-Post'});
   function published(id) {
     const item = visuals().items.find(entry => entry.id === id);
     if (!item || item.status !== 'site-approved' || !item.file) return null;
@@ -182,10 +181,8 @@ if (hexo.config.theme === 'shokax') {
     const readingPages = hexo.locals.get('pages').toArray().filter(page => page.ether_reading);
     const readingUrl = page => url(page.path.replace(/index\.html$/, ''));
     const readingPath = currentPath.replace(/index\.html$/, '');
-    const publicEntry = clockPost();
-    if (shelf.length && publicEntry) {
-      $('<p class="library-public"/>').append('已公开文章 ',
-        readingLink($, publicEntry.title, url(publicEntry.path))).insertBefore(shelf);
+    if (shelf.length) {
+      $('.post .body > p > a[href="../about/#mio"]').parent('p').addClass('library-intro');
     }
     for (const work of library().works) {
       const pages = readingPages.filter(page => page.ether_work === work.id);

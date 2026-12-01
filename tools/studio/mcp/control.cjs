@@ -80,7 +80,6 @@ function control(service) {
   }
   async function decide({ requestId, decision, confirmation }) {
     if (!idPattern.test(requestId) || !['approve', 'reject'].includes(decision)) throw fail('审批参数无效。');
-    if (decision === 'approve' && confirmation !== '确认 ' + requestId.slice(0, 8)) throw fail('请输入面板显示的确认文字。', 428);
     const name = 'mcp/approvals/' + requestId + '.json';
     const lock = safePath(root, '.ether-studio/mcp/approval-locks/' + requestId, true);
     try { fs.mkdirSync(lock); }
@@ -89,6 +88,12 @@ function control(service) {
       const item = docs.readJson(name, null);
       if (!item) throw fail('审批请求不存在。', 404);
       if (summary(item).status !== 'pending') throw fail('请求已过期或已处理。', 409);
+      if (decision === 'approve') {
+        if (item.tool === 'publish_site' && confirmation !== true) throw fail('请在面板点击「确认发布」。', 428);
+        if (item.tool !== 'publish_site' && confirmation !== '确认 ' + requestId.slice(0, 8)) {
+          throw fail('请输入面板显示的确认文字。', 428);
+        }
+      }
       item.status = decision === 'approve' ? 'executing' : 'rejected';
       docs.writeJson(name, item);
       if (decision === 'reject') {

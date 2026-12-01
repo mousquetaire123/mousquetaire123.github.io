@@ -110,12 +110,19 @@ test('MCP stdio shares Studio drafts, versioning, novel imports, asset scope and
     await blocked('publish_site', { approve: true });
     const release = await ok('publish_site', {}, 'pending');
     assert.equal((await http('operations')).data.state, 'idle');
-    assert.equal((await http('mcp/decision', { requestId: release.requestId, decision: 'approve' }, false)).status, 403);
+    assert.equal((await http('mcp/decision', { requestId: release.requestId, decision: 'approve', confirmation: true }, false)).status, 403);
+    assert.equal((await http('mcp/decision', { requestId: release.requestId, decision: 'approve' })).status, 428);
     assert.equal((await http('mcp/decision', { requestId: release.requestId, decision: 'approve', confirmation: '没确认' })).status, 428);
     const decide = async (requestId, decision = 'approve') => (await http('mcp/decision', {
       requestId, decision, confirmation: '确认 ' + requestId.slice(0, 8)
     })).data;
     assert.equal((await decide(release.requestId, 'reject')).status, 'rejected');
+    const unbuiltRelease = await ok('publish_site', {}, 'pending');
+    const clicked = await http('mcp/decision', { requestId: unbuiltRelease.requestId, decision: 'approve', confirmation: true });
+    assert.equal(clicked.status, 200);
+    assert.equal(clicked.data.status, 'failed');
+    assert.match(clicked.data.error, /工作区已变化或构建已过期/);
+    assert.equal((await http('operations')).data.state, 'idle');
     const restore = await ok('restore_version', { id: draft.id, revision: updated.revision, version: saved.version }, 'pending');
     assert.equal((await ok('read_post', { id: draft.id })).revision, updated.revision);
     assert.equal((await decide(restore.requestId)).status, 'completed');
