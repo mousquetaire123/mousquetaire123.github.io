@@ -57,7 +57,17 @@ function tools(service, control) {
     if (['trash', 'archive'].includes(doc.kind)) throw fail('此文稿已在回收站或归档区。', 409);
     return control.request('delete_post', a, { title: doc.title, files: [doc.id], revision: doc.revision });
   });
-  register('list_novels', '列出 ÉTHER 书架和本地登记作品、章节顺序及稿件阶段。', 'read', {}, () => ({ items: novel.list() }));
+  register('list_novels', '列出 ÉTHER 书架修订、作品、章节顺序及稿件阶段。', 'read', {}, novel.shelf);
+  register('update_novel_covers', '按书架和素材修订批量设置已登记书架作品的封面，保存旧索引快照。', 'write', {
+    revision,
+    covers: z.array(z.strictObject({ workId, assetId: id, assetRevision: revision })).min(1).max(20)
+  }, a => novel.setCovers(a, ({ assetId, assetRevision }) => {
+    const asset = media.entry(assetId);
+    if (asset.id !== assetId || !/^(images|ether)\//.test(assetId) || !/^image\/(jpeg|png|webp|gif)$/.test(asset.type)) {
+      throw fail('请选择可公开读取的图片素材。', 422);
+    }
+    if (control.fingerprintAsset(assetId) !== assetRevision) throw fail('封面素材已修改，请重新读取。', 409);
+  }));
   register('read_chapter', '读取指定作品章号与可选稿件阶段，返回不改写的正文及正文 SHA-256。', 'read',
     { ...orderArgs, number }, novel.readChapter);
   register('import_novel', '登记本地作品，可同批导入章节。章名、阶段、题记及正文校验均显式提供。', 'write',

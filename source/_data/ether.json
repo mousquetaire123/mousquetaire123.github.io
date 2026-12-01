@@ -48,19 +48,22 @@
       "title": "枯萎",
       "alternate": "Flétri",
       "cover": "works/fletri.webp",
-      "fallback": "placeholders/fletri.svg"
+      "fallback": "placeholders/fletri.svg",
+      "coverAsset": "images/studio/Covers/fletri-cover.jpg"
     },
     {
       "id": "sins",
       "title": "七原罪",
       "cover": "works/sins.webp",
-      "fallback": "placeholders/sins.svg"
+      "fallback": "placeholders/sins.svg",
+      "coverAsset": "images/studio/Covers/sins-cover.jpg"
     },
     {
       "id": "permit",
       "title": "情感许可证",
       "cover": "works/permit.webp",
-      "fallback": "placeholders/permit.svg"
+      "fallback": "placeholders/permit.svg",
+      "coverAsset": "images/studio/Covers/permit-cover.jpg"
     }
   ],
   "music": null

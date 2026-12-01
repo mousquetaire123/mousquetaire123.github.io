@@ -44,7 +44,7 @@ test('MCP stdio shares Studio drafts, versioning, novel imports, asset scope and
       client = new Client({ name: 'ether-test', version: '1.0.0' });
       await client.connect(new StdioClientTransport({ command: process.execPath, cwd: root, args: serverArgs }));
     }
-    assert.equal((await client.listTools()).tools.length, 27);
+    assert.equal((await client.listTools()).tools.length, 28);
     const mcp = (name, args = {}) => client.callTool({ name, arguments: args });
     const ok = async (name, args, status = 'ok') => {
       const response = await mcp(name, args);
@@ -106,6 +106,15 @@ test('MCP stdio shares Studio drafts, versioning, novel imports, asset scope and
     const asset = await ok('import_asset', { file: 'one.png', category: 'Illustrations' });
     await ok('update_asset', { id: asset.item.id, revision: asset.revision, alt: '说明', expectedAlt: '' });
     assert.equal((await ok('find_unused_assets')).items[0].alt, '说明');
+    const shelf = await ok('list_novels');
+    const cover = { workId: 'qa', assetId: asset.item.id, assetRevision: asset.revision };
+    await blocked('update_novel_covers', { revision: shelf.revision, covers: [cover, { ...cover, workId: 'missing' }] }, 404);
+    assert.equal((await ok('list_novels')).revision, shelf.revision);
+    const updatedShelf = await ok('update_novel_covers', { revision: shelf.revision, covers: [cover] });
+    assert.notEqual(updatedShelf.revision, shelf.revision);
+    assert.equal((await ok('list_novels')).items.find(item => item.id === 'qa').coverAsset, asset.item.id);
+    await blocked('update_novel_covers', { revision: shelf.revision, covers: [cover] }, 409);
+    assert.deepEqual((await ok('find_unused_assets')).items, []);
 
     await blocked('publish_site', { approve: true });
     const release = await ok('publish_site', {}, 'pending');

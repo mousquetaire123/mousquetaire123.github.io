@@ -69,11 +69,12 @@ async function main() {
   const client = await connectCodex({ codex: process.argv[2] || 'codex', directory,
     serverArgs: [path.join(directory, 'tools/studio/mcp/server.cjs')] });
   try {
-    assert.equal(client.listTools().tools.length, 27);
+    const { tools } = client.listTools();
+    assert.equal(tools.length, 28);
     const list = await client.callTool({ name: 'list_posts', arguments: {} });
     assert.equal(list.structuredContent.status, 'ok');
     assert(list.structuredContent.data.items.length > 0);
-    console.log('Codex app-server initialized all 26 tools and read ' + list.structuredContent.data.total + ' Studio documents.');
+    console.log('Codex app-server initialized all ' + tools.length + ' tools and read ' + list.structuredContent.data.total + ' Studio documents.');
     if (process.argv.includes('--preview')) {
       const preview = await client.callTool({ name: 'preview_site', arguments: {} });
       assert.equal(preview.structuredContent?.status, 'ok', JSON.stringify(preview.content));

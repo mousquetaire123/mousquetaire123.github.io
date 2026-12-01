@@ -1,7 +1,7 @@
 'use strict';
 
 const { randomUUID } = require('node:crypto');
-const { decodeText, digest, documentLimit, exists, fail, readText, safePath } = require('./files.cjs');
+const { decodeText, digest, documentLimit, exists, fail, readText, safePath, withLock, writeAtomic } = require('./files.cjs');
 const { split } = require('./frontmatter.cjs');
 
 const stages = ['formal', 'draft', 'discarded'];
@@ -9,13 +9,15 @@ const normalizeTitle = value => value.normalize('NFKC').trim().toLowerCase();
 
 function literatureStore(root, docs, readImport) {
   const indexPath = docs.source + '/_data/ether.json';
-  function index() {
+  function readIndex() {
     const location = safePath(root, indexPath);
     if (!exists(location)) throw fail('ÉTHER 文学书架索引缺失。', 404);
-    const data = JSON.parse(readText(location).text);
+    const raw = readText(location);
+    const data = JSON.parse(raw.text);
     if (!Array.isArray(data.works)) throw fail('文学书架索引缺少 works 数组。', 422);
-    return data.works;
+    return { ...raw, data, location };
   }
+  const index = () => readIndex().data.works;
   const localWorks = () => docs.readJson('literature-works.json', []);
   const works = () => [...index(), ...localWorks()];
   function allChapters() {
@@ -158,10 +160,46 @@ function literatureStore(root, docs, readImport) {
     });
     return { files: created.map(doc => doc.id), count: created.length };
   }
-  return { importNovel, importChapters, readChapter, updateChapter, order, stageReadingPages,
-    list() {
-      const list = allChapters();
-      return works().map(item => ({ ...item, chapters: list.filter(chapter => chapter.workId === item.id) }));
+  function list(publicWorks = index()) {
+    const list = allChapters();
+    return [...publicWorks, ...localWorks()].map(item => ({
+      ...item, chapters: list.filter(chapter => chapter.workId === item.id)
+    }));
+  }
+  function setCovers({ revision, covers }, validateAsset) {
+    return withLock(root, () => {
+      const current = readIndex();
+      if (current.revision !== revision) throw fail('书架已修改，请重新读取。', 409);
+      const selected = new Set();
+      let changed = false;
+      for (const cover of covers) {
+        const item = current.data.works.find(entry => entry.id === cover.workId);
+        if (!item) throw fail('书架作品不存在：' + cover.workId, 404);
+        if (selected.has(item.id)) throw fail('作品重复：' + item.title, 409);
+        selected.add(item.id);
+        validateAsset(cover);
+        changed ||= item.coverAsset !== cover.assetId;
+        item.coverAsset = cover.assetId;
+      }
+      const files = [];
+      if (changed) {
+        const eol = current.text.includes('\r\n') ? '\r\n' : '\n';
+        const next = JSON.stringify(current.data, null, 2).replace(/\n/g, eol) + eol;
+        docs.writeJson('mcp/work-history/' + Date.now() + '-' + randomUUID() + '.json',
+          { id: indexPath, revision, text: current.text });
+        writeAtomic(current.location, next, () => {
+          if (readText(current.location).revision !== revision) throw fail('书架已修改，请重新读取。', 409);
+          covers.forEach(validateAsset);
+        });
+        files.push(indexPath);
+      }
+      return { id: indexPath, revision: readText(current.location).revision, covers, files };
+    });
+  }
+  return { importNovel, importChapters, readChapter, updateChapter, order, stageReadingPages, list, setCovers,
+    shelf() {
+      const { data, revision } = readIndex();
+      return { revision, items: list(data.works) };
     },
     generateIndex({ workId, stage }) {
       const item = work(workId);

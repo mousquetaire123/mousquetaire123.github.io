@@ -38,7 +38,8 @@ Codex 的配置格式和项目信任范围见 [Codex MCP 指南](https://develop
 
 | 工具 | 参数与结果 |
 | --- | --- |
-| `list_novels` | 返回已有公开书架与新登记本地作品，以及按章号排序的稿件。 |
+| `list_novels` | 返回当前书架的修订、作品及按章号排序的稿件。 |
+| `update_novel_covers` | 使用书架修订及每项图片素材的修订为书架作品设置封面。Studio 保留更新前的书架快照。 |
 | `read_chapter` | `workId`、`number`、可选 `stage`。返回完整正文、题记、修订和原文校验和。多稿并存时须指定阶段。 |
 | `import_novel` | `id`、`title`，可选 `alternate`、`startChapter`、`chapters`。登记本地作品及可选章节。 |
 | `import_chapters` | `workId`、`chapters`。校验并新增章节，返回每章的文稿 ID、修订和正文 SHA‑256。 |

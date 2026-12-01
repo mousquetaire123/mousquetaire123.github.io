@@ -192,7 +192,11 @@ if (hexo.config.theme === 'shokax') {
         .sort((a, b) => (a.chapter || 0) - (b.chapter || 0) || a.date - b.date);
       if (shelf.length) {
         const card = $('<section class="book"/>').attr('data-work', work.id).appendTo(shelf);
-        const cover = art(work.cover, work.fallback);
+        const file = work.coverAsset;
+        const coverAsset = typeof file === 'string' && /^(images|ether)\//.test(file) &&
+          !file.split('/').some(segment => !segment || segment === '.' || segment === '..' || segment.includes('\\')) &&
+          fs.existsSync(path.join(hexo.source_dir, file));
+        const cover = coverAsset ? url(file.split('/').map(encodeURIComponent).join('/')) : art(work.cover, work.fallback);
         if (cover) $('<img loading="lazy" alt=""/>').attr('src', cover).appendTo(card);
         else $('<div class="bookplate" aria-hidden="true">✧</div>').appendTo(card);
         const info = $('<div/>').appendTo(card);
