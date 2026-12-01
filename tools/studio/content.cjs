@@ -186,13 +186,15 @@ function contentStore(root, config) {
       return get(id);
     });
   }
-  function createDraftSet(plan) {
+  function createDocumentSet(plan, accepts) {
     return withLock(root, () => {
       const { entries, commit } = plan();
       const targets = entries.map(({ id, bytes }) => {
-        if (!id.startsWith('drafts/') || bytes.length > documentLimit) throw fail('章节草稿无效或超过大小限制。');
+        if (!accepts(id) || bytes.length > documentLimit) throw fail('文学文件路径无效或超过大小限制。');
         const file = locate(id, true).file;
-        if (exists(file) || exists(locate('posts/' + id.slice(7)).file)) throw fail('章节路径已存在：' + id, 409);
+        if (exists(file) || (id.startsWith('drafts/') && exists(locate('posts/' + id.slice(7)).file))) {
+          throw fail('章节路径已存在：' + id, 409);
+        }
         return { id, file, bytes };
       });
       const written = [];
@@ -214,6 +216,9 @@ function contentStore(root, config) {
       }
     });
   }
+  const createDraftSet = plan => createDocumentSet(plan, id => id.startsWith('drafts/'));
+  const createLiteraturePages = plan => createDocumentSet(plan,
+    id => /^pages\/literature\/[a-z0-9-]+(?:\/(?:\d+|opening|closing))?\/index\.md$/.test(id));
   function create({ title, kind = 'drafts', id, template, page, markdown }) {
     return withLock(root, () => {
       const original = id ? read(id) : null;
@@ -313,7 +318,7 @@ function contentStore(root, config) {
     withLock(root, () => writeJson('templates.json', value));
     return value;
   }
-  return { source, get, index, ids, read, save, create, createDraftSet, importMarkdown, transfer, versions, restoreVersion, readJson, writeJson,
+  return { source, get, index, ids, read, save, create, createDraftSet, createLiteraturePages, importMarkdown, transfer, versions, restoreVersion, readJson, writeJson,
     templates: () => readJson('templates.json', templates), setTemplates };
 }
 

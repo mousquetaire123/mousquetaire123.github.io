@@ -118,6 +118,7 @@ async function start() {
     if (!card.length) throw new Error('文学书架缺少书位：' + work.id);
     const sequence = chapters[work.id];
     const epigraphs = sequence.filter(chapter => chapter.epigraph).length;
+    card.find('.reading-link').remove();
     card.find('.book-status').text((sequence.length - epigraphs) + ' 章' +
       (epigraphs ? '及 ' + epigraphs + ' 篇题记' : ''));
     $shelf('<a class="local-reading-link">查看目录</a>')

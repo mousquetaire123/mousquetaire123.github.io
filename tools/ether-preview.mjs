@@ -208,7 +208,8 @@ try {
   await click('.hero-foot a',true);
   await delay(800);
   assert.ok(await js("document.querySelector('.index .divider').getBoundingClientRect().top < innerHeight / 2"));
-  assert.ok(await js("document.querySelector('.segments .excerpt').textContent.trim().startsWith('凌晨四点，')"));
+  assert.ok(await js(`document.querySelector('.segments .info h3 a[href="${clock}"]').closest('.info')
+    .querySelector('.excerpt').textContent.trim().startsWith('凌晨四点，')`));
   await click(`.segments .info h3 a[href="${clock}"]`,true);
   await ready(clock);
   await key('Tab','Tab',9);
@@ -237,15 +238,17 @@ try {
   await open(clock + '#%E4%BF%AE%E9%92%9F%E8%A1%A8%E7%9A%84%E4%BA%BA');
   assert.ok(await js("document.getElementById('修钟表的人').getBoundingClientRect().top < innerHeight"));
   for (const route of ['/archives/','/categories/','/tags/','/about/','/literature/']) await open(route);
-  if (option === '--literature') {
+  if (option === '--literature' || option === '--published-literature') {
+    const localReading = option === '--literature';
+    const readingRoot = localReading ? '/__reading/' : '/literature/';
     await js("window.scrollBy({top:document.querySelector('.library-public').getBoundingClientRect().top - 90,behavior:'instant'})");
     await shot('mobile-reading-shelf');
     for (const [id,count,start] of [['fletri',37,'opening'],['sins',8,'01'],['permit',5,'01']]) {
-      const work = '/__reading/' + id + '/';
+      const work = readingRoot + id + '/';
       const card = `.book[data-work="${id}"]`;
       assert.equal(await js(`document.querySelector('${card} .book-status').textContent`),
         id === 'fletri' ? '35 章及 2 篇题记' : count + ' 章');
-      await click(card + ' .local-reading-link',true);
+      await click(card + (localReading ? ' .local-reading-link' : ' .reading-link'),true);
       await ready(work);
       const links = await js("[...document.querySelectorAll('.work-chapters a')].map(a=>[a.pathname,a.textContent])");
       assert.equal(links.length,count);

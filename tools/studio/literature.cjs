@@ -117,7 +117,48 @@ function literatureStore(root, docs, readImport) {
     return { workId, stage, valid: sequence.length > 0 && !duplicates.length && !gaps.length && !invalid.length,
       duplicates, gaps, invalid, chapters: sequence };
   }
-  return { importNovel, importChapters, readChapter, updateChapter, order,
+  function stageReadingPages({ works: selections }) {
+    const created = docs.createLiteraturePages(() => {
+      const entries = [];
+      const selected = new Set();
+      for (const selection of selections) {
+        const { workId, revisions } = selection;
+        if (selected.has(workId)) throw fail('作品重复：' + workId, 409);
+        selected.add(workId);
+        const item = work(workId);
+        const sequence = order({ workId });
+        if (!index().some(value => value.id === workId) || !sequence.valid ||
+            sequence.chapters.length !== revisions.length) throw fail('请先核对书架作品及完整章序：' + workId, 409);
+        function page(slug, title, role, number, body) {
+          const fields = { title, layout: 'page', comments: false, ether_work: workId, ether_reading: role };
+          if (number !== undefined) fields.chapter = number;
+          const header = Object.entries(fields).map(([key, value]) => key + ': ' + JSON.stringify(value)).join('\n');
+          const bytes = Buffer.concat([Buffer.from('---\n' + header + '\n---\n'), Buffer.from(body)]);
+          const id = 'pages/literature/' + workId + (slug ? '/' + slug : '') + '/index.md';
+          entries.push({ id, bytes });
+        }
+        page('', item.title, 'contents', undefined, '');
+        for (const [i, chapter] of sequence.chapters.entries()) {
+          const raw = docs.read(chapter.id);
+          if (chapter.location !== 'drafts' || revisions[i].id !== chapter.id || revisions[i].revision !== raw.revision) {
+            throw fail('章节修订有变化：' + chapter.title, 409);
+          }
+          if (workId === 'fletri' && i === 0) {
+            if (!chapter.epigraph) throw fail('缺少卷首题记。', 422);
+            page('opening', '卷首题记', 'opening', chapter.number - 1, chapter.epigraph + '\n');
+          }
+          page(String(chapter.number).padStart(2, '0'), chapter.title, 'chapter', chapter.number, split(raw.text).body);
+          if (workId === 'fletri' && i === sequence.chapters.length - 1) {
+            if (!chapter.epigraph) throw fail('缺少卷末题记。', 422);
+            page('closing', '卷末题记', 'closing', chapter.number + 1, chapter.epigraph + '\n');
+          }
+        }
+      }
+      return { entries };
+    });
+    return { files: created.map(doc => doc.id), count: created.length };
+  }
+  return { importNovel, importChapters, readChapter, updateChapter, order, stageReadingPages,
     list() {
       const list = allChapters();
       return works().map(item => ({ ...item, chapters: list.filter(chapter => chapter.workId === item.id) }));

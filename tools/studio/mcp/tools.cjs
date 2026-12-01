@@ -70,6 +70,9 @@ function tools(service, control) {
     novel.updateChapter);
   register('validate_chapter_order', '检查指定稿件阶段的缺号、重复及非法章号。', 'read', orderArgs, novel.order);
   register('generate_novel_index', '生成作品目录 Markdown 和顺序检查结果，不写入公开站点。', 'read', orderArgs, novel.generateIndex);
+  register('stage_reading_pages', '按已核对修订将用户授权的作品复制为待审核的 Hexo 阅读页。保留本地原稿，不执行部署。', 'write', {
+    works: z.array(z.strictObject({ workId, revisions: z.array(z.strictObject(docRef)).min(1).max(1000) })).min(1).max(20)
+  }, novel.stageReadingPages);
   register('list_assets', '列出素材和 Alt，可按分类筛选，指定 ID 可读取用于更新的 SHA-256。', 'read',
     { id: id.optional(), category: z.string().optional(), limit: filters.limit, offset: filters.offset }, a => {
       const rows = media.list().filter(item => (!a.id || item.id === a.id) && (!a.category || item.category === a.category));

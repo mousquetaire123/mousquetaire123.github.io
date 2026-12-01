@@ -69,7 +69,7 @@ async function main() {
   const client = await connectCodex({ codex: process.argv[2] || 'codex', directory,
     serverArgs: [path.join(directory, 'tools/studio/mcp/server.cjs')] });
   try {
-    assert.equal(client.listTools().tools.length, 26);
+    assert.equal(client.listTools().tools.length, 27);
     const list = await client.callTool({ name: 'list_posts', arguments: {} });
     assert.equal(list.structuredContent.status, 'ok');
     assert(list.structuredContent.data.items.length > 0);

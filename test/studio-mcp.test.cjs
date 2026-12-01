@@ -44,7 +44,7 @@ test('MCP stdio shares Studio drafts, versioning, novel imports, asset scope and
       client = new Client({ name: 'ether-test', version: '1.0.0' });
       await client.connect(new StdioClientTransport({ command: process.execPath, cwd: root, args: serverArgs }));
     }
-    assert.equal((await client.listTools()).tools.length, 26);
+    assert.equal((await client.listTools()).tools.length, 27);
     const mcp = (name, args = {}) => client.callTool({ name, arguments: args });
     const ok = async (name, args, status = 'ok') => {
       const response = await mcp(name, args);
@@ -86,6 +86,16 @@ test('MCP stdio shares Studio drafts, versioning, novel imports, asset scope and
     assert.equal((await ok('validate_chapter_order', { workId: 'qa' })).valid, true);
     assert.match((await ok('generate_novel_index', { workId: 'qa' })).markdown, /第一章/);
     assert.equal(fs.readFileSync(path.join(root, 'source/_data/ether.json'), 'utf8'), '{"works":[]}');
+    const beforeStage = await ok('read_chapter', { workId: 'qa', number: 1 });
+    const stage = revisions => ({ works: [{ workId: 'qa', revisions }] });
+    const current = { id: beforeStage.id, revision: beforeStage.revision };
+    await blocked('stage_reading_pages', stage([current]), 409);
+    fs.writeFileSync(path.join(root, 'source/_data/ether.json'), '{"works":[{"id":"qa","title":"验收作品"}]}');
+    await blocked('stage_reading_pages', stage([{ ...current, revision: read.revision }]), 409);
+    assert.equal((await ok('stage_reading_pages', stage([current]))).count, 2);
+    assert.ok(fs.readFileSync(path.join(root, 'source/literature/qa/01/index.md'), 'utf8').endsWith(manuscript));
+    assert.equal((await ok('read_chapter', { workId: 'qa', number: 1 })).revision, current.revision);
+    await blocked('stage_reading_pages', stage([current]), 409);
     await blocked('read_post', { id: 'posts/../_config.yml' }, 400);
     await blocked('import_asset', { file: '../private.png', category: 'Photography' }, 403);
     fs.mkdirSync(path.join(root, '.ether-studio/imports'), { recursive: true });

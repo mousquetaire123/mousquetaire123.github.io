@@ -184,12 +184,18 @@ if (hexo.config.theme === 'shokax') {
       ? $('<div class="ether-library" aria-label="文学作品集"/>').appendTo('.post .body')
       : $();
     const posts = hexo.locals.get('posts').toArray();
+    const readingPages = hexo.locals.get('pages').toArray().filter(page => page.ether_reading);
+    const readingUrl = page => url(page.path.replace(/index\.html$/, ''));
+    const readingPath = currentPath.replace(/index\.html$/, '');
     const publicEntry = clockPost();
     if (shelf.length && publicEntry) {
       $('<p class="library-public"/>').append('已公开文章 · ',
         $('<a/>').attr('href', url(publicEntry.path)).text(publicEntry.title)).insertBefore(shelf);
     }
     for (const work of library().works) {
+      const pages = readingPages.filter(page => page.ether_work === work.id);
+      const directory = pages.find(page => page.ether_reading === 'contents');
+      const reading = pages.filter(page => Number.isInteger(page.chapter)).sort((a, b) => a.chapter - b.chapter);
       const chapters = posts.filter(p => p.ether_work === work.id)
         .sort((a, b) => (a.chapter || 0) - (b.chapter || 0) || a.date - b.date);
       if (shelf.length) {
@@ -201,11 +207,53 @@ if (hexo.config.theme === 'shokax') {
         $('<h2/>').text(work.title).appendTo(info);
         if (work.alternate) $('<em/>').text(work.alternate).appendTo(info);
         if (work.description) $('<p/>').text(work.description).appendTo(info);
-        $('<small class="book-status"/>').text(work.status || (chapters.length ? chapters.length + ' 个公开章节' : '暂无公开章节')).appendTo(info);
-        if (chapters.length) {
+        let status = work.status || (chapters.length ? chapters.length + ' 个公开章节' : '暂无公开章节');
+        if (directory && reading.length) {
+          const count = reading.filter(page => page.ether_reading === 'chapter').length;
+          const epigraphs = reading.length - count;
+          status = count + ' 章' + (epigraphs ? '及 ' + epigraphs + ' 篇题记' : '');
+        }
+        $('<small class="book-status"/>').text(status).appendTo(info);
+        if (directory && reading.length) {
+          $('<a class="reading-link">查看目录</a>').attr({
+            href: readingUrl(directory), 'aria-label': '查看《' + work.title + '》的作品目录'
+          }).appendTo(info);
+        } else if (chapters.length) {
           $('<a>开始阅读</a>').attr('href', url(chapters[0].path)).appendTo(info);
           const list = $('<ol/>').appendTo(info);
           chapters.forEach(p => $('<li/>').append($('<a/>').attr('href', url(p.path)).text(p.title)).appendTo(list));
+        }
+      }
+      const index = reading.findIndex(page => readingUrl(page) === readingPath);
+      const isDirectory = directory && readingUrl(directory) === readingPath;
+      if (isDirectory || (directory && index >= 0)) {
+        $('body').addClass('literary');
+        const body = $('.post .body');
+        const heading = body.children('h1,h2').first();
+        const headingText = heading.clone().find('.anchor').remove().end().text().trim();
+        if (headingText === work.title || headingText === '《' + work.title + '》') heading.remove();
+        const byline = $('<p class="reading-byline"/>').text(hexo.config.author).prependTo(body);
+        $('<a class="reading-link">返回文学书架</a>').attr('href', url('literature/'))
+          .appendTo($('<p/>').insertBefore(byline));
+        if (isDirectory) {
+          $('<h2>作品目录</h2>').appendTo(body);
+          const list = $('<ol class="work-chapters"/>').appendTo(body);
+          reading.forEach(page => $('<li/>').append($('<a/>').attr('href', readingUrl(page)).text(page.title)).appendTo(list));
+        } else {
+          const page = reading[index];
+          $('#brand h1').text(work.title);
+          const title = body.children('h1,h2').first().clone().find('.anchor').remove().end().text().trim();
+          if (title !== page.title) $('<h2/>').text(page.title).insertAfter(byline);
+          const nav = $('<nav class="chapter-links" aria-label="作品章节"/>').appendTo(body);
+          for (const [label, target, rel] of [
+            ['上一章', reading[index - 1], 'prev'], ['目录', directory], ['下一章', reading[index + 1], 'next']
+          ]) {
+            const link = target
+              ? $('<a/>').attr({href: readingUrl(target), title: target.title})
+              : $('<span aria-disabled="true"/>');
+            if (target && rel) link.attr('rel', rel);
+            nav.append(link.text(label));
+          }
         }
       }
       const i = chapters.findIndex(p => url(p.path) === currentPath);

@@ -68,7 +68,7 @@ git config --global user.email "你的邮箱"
 
 将交接包解压到项目根目录的 `.ether-literature/handoff/`，保留包内结构，使 `SHA256SUMS.txt`、`works/` 和 `references/` 位于该目录下。运行 `npm run deploy:preview` 更新站点，再运行 `npm run preview:literature`。打开 [本地文学书架](http://localhost:4000/literature/) 查看三部作品的目录与正文。预览使用与 Hexo 默认服务器相同的 4000 端口，两者应分别启动。
 
-预览优先读取 ÉTHER Studio 已导入的完整本地定稿，在内存中渲染。尚未导入的作品直接读取经 SHA-256 校验的交接原文。Studio 文学稿件和交接原文分别存放在 Git 忽略的 `.ether-studio/literature/` 和 `.ether-literature/handoff/`，均位于 Hexo 源目录之外。公开站点的书架继续显示「暂无公开章节」。
+预览优先读取 ÉTHER Studio 已导入的完整本地定稿，在内存中渲染。尚未导入的作品直接读取经 SHA-256 校验的交接原文。Studio 文学稿件和交接原文分别存放在 Git 忽略的 `.ether-studio/literature/` 和 `.ether-literature/handoff/`，均位于 Hexo 源目录之外。公开书架与作品目录读取 `source/literature/` 中的公开阅读页，正式上线仍需通过 Studio 的「Codex / MCP」审核。
 
 ### 站点命令
 

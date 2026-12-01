@@ -45,6 +45,7 @@ Codex 的配置格式和项目信任范围见 [Codex MCP 指南](https://develop
 | `update_chapter_metadata` | `id`、`revision`，可选 `title`、`number`、`stage`、`epigraph`。仅更新章节属性。 |
 | `validate_chapter_order` | `workId`、可选 `stage`，默认 `formal`。返回缺号区间、重复或无效章号。 |
 | `generate_novel_index` | 参数同章节校验。返回顺序校验和 Markdown 目录。 |
+| `stage_reading_pages` | `works`。每部作品提供 `workId` 和按章序列出的 `revisions`，每条包含 `id` 与 `revision`。只为作者已授权公开的书架作品生成待审核阅读页。 |
 
 每章提供 `number`、`title`、`stage`、`sha256`，可选 `epigraph`。提供 `markdown` 或 `file` 其中之一。`file` 可以是 `.ether-studio/imports/` 内的相对文件名，也可显式指定项目中 `.ether-literature/handoff/` 内的 Markdown。SHA‑256 对正文原始 UTF-8 字节计算，例如 `Get-FileHash -Algorithm SHA256`，填入小写十六进制值。章正文独立于生成的 Front Matter，服务会核对导入前和落盘后的字节。
 
