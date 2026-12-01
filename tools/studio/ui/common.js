@@ -63,7 +63,7 @@ export function el(tag, attributes = {}, ...children) {
     else if (value === true) node.setAttribute(name, '');
     else node.setAttribute(name, value);
   }
-  for (const child of children.flat()) if (child != null) node.append(child);
+  for (const child of children.flat()) if (child != null && child !== false) node.append(child);
   return node;
 }
 
@@ -96,7 +96,7 @@ export function notice(message) {
 export function dialog(title, ...children) {
   delete $('#dialog').dataset.dirty;
   $('#dialog-title').textContent = title;
-  $('#dialog-body').replaceChildren(...children.flat());
+  $('#dialog-body').replaceChildren(...children.flat().filter(child => child != null && child !== false));
   if (!$('#dialog').open) $('#dialog').showModal();
 }
 

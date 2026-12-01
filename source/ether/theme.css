@@ -19,6 +19,7 @@ html:root,html:root[data-theme=dark] {
   scroll-behavior:smooth;
 }
 body {background:var(--paper);color:var(--ink);font-family:var(--sans)}
+html:root:has(#container) {overscroll-behavior-y:none}
 .ether-illustration {display:block;width:100%;height:auto;border-radius:.6rem;margin:0 auto 1.25rem}
 .ether-mascot {position:fixed;z-index:4;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));width:min(12vw,8rem);pointer-events:none}
 .ether-home .ether-mascot {bottom:max(4rem,env(safe-area-inset-bottom))}
@@ -246,6 +247,11 @@ body.ether-home.loaded #brand .pjax,[data-ether-intro=short] body.loaded #brand 
 main,#main {background:var(--paper);box-shadow:none}
 #main {min-width:0;scroll-margin-top:5rem}
 #sidebar .inner {background:var(--card);border-radius:16px}
+@media(min-width:992px) {
+  /* Keep the sidebar in the page layout when ShokaX fixes its contents to the viewport. */
+  #sidebar {height:100vh}
+  #sidebar .panels {height:100vh}
+}
 .segments>.item,.segments>.item.show {background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;opacity:1;animation:none;transition:transform .2s}
 .segments>.item:hover {transform:translateY(-3px);box-shadow:var(--shadow)}
 .segments>.item .cover,.segments>.item:nth-child(even) .cover {clip-path:none;border-radius:0}

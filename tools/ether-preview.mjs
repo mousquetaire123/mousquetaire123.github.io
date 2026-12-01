@@ -107,6 +107,22 @@ async function chooseTheme(mode) {
   await click(`[data-theme-choice="${mode}"]`);
   assert.equal(await js("document.documentElement.dataset.theme || 'light'"),mode);
 }
+async function verifyScrollBottom(route, width, height, mobile = false) {
+  await size(width,height,mobile);
+  await open(route);
+  const extent = 'document.scrollingElement.scrollHeight - innerHeight';
+  const initial = await js(extent);
+  assert.ok(initial > 0, route + ' must scroll');
+  assert.equal(await js("getComputedStyle(document.scrollingElement).overscrollBehaviorY"),'none');
+  for (const deltaY of [initial + height, height]) {
+    await call('Input.dispatchMouseEvent',{
+      type:'mouseWheel',x:Math.floor(width / 2),y:Math.floor(height / 2),deltaX:0,deltaY
+    });
+    await delay(450);
+    assert.equal(await js(extent),initial,route + ' changed height while scrolling');
+    assert.ok(Math.abs(await js('scrollY') - initial) <= 1,route + ' did not stay at the bottom');
+  }
+}
 try {
   await mkdir(output,{recursive:true});
   await call('Runtime.enable'); await call('Log.enable'); await call('Page.enable');
@@ -311,7 +327,10 @@ try {
     await js("window.scrollBy({top:document.querySelector('.library-intro').getBoundingClientRect().top - 90,behavior:'instant'})");
     await shot('desktop-reading-shelf-nuit');
   }
-  console.log('Routes, search, saved theme, mobile width and screenshots passed.');
+  await verifyScrollBottom('/archives/',1440,900);
+  await verifyScrollBottom('/literature/',390,844,true);
+  if (option === '--published-literature') await verifyScrollBottom('/literature/fletri/opening/',1440,900);
+  console.log('Routes, search, saved theme, scroll boundaries, mobile width and screenshots passed.');
   console.log('Browser errors:',JSON.stringify([...new Set(errors)]));
   if (optionalAssets.length) console.log('Unavailable optional ShokaX icon fonts:', JSON.stringify([...new Set(optionalAssets)]));
   if(errors.length)process.exitCode=1;
